@@ -116,6 +116,8 @@
   .eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;letter-spacing:.3px;
     background:rgba(255,255,255,.18);padding:6px 11px;border-radius:999px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
   .eyebrow .ic{width:14px;height:14px}
+  .eyebrow{max-width:100%;min-width:0}
+  .eyebrow .eb-t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .hero h2{font-size:44px;line-height:1.02;margin:0 0 4px;font-weight:900;letter-spacing:.5px;text-shadow:0 2px 16px rgba(0,0,0,.3)}
   @media (min-width:760px){ .hero h2{font-size:64px} }
   .hero .lm{font-size:15px;opacity:.95;text-shadow:0 1px 8px rgba(0,0,0,.4)}
@@ -765,7 +767,7 @@
   body.lock{overflow:hidden}
   .sheet .grid{grid-template-columns:minmax(0,1fr)}
   /* 寬高比 16:7，但至少 150 高（用 height 算，不用 aspect-ratio，否則窄螢幕會被撐寬） */
-  .sh-head{position:relative;width:100%;height:max(150px, calc(min(100vw, 640px) * 0.4375))}
+  .sh-head{position:relative;width:100%;height:max(128px, calc(min(100vw, 640px) * 0.34))}
   .sh-head .cap{left:20px;bottom:16px}
   .sh-body{padding:16px 16px 24px}
   .facts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
@@ -810,6 +812,31 @@
   .opt .pp strong{display:block;font-size:17px;font-weight:900;color:var(--ink)}
   .opt .pp span{font-size:12px;color:var(--blue);font-weight:700}
   .opt.hi{background:#FFF8E1}
+  /* 價格日曆最上面：你點的這組＋最便宜 3 組 */
+  .t3{margin:0 0 14px}
+  .t3 .sh-h{margin-top:2px}
+  .t3-list{display:grid;gap:8px}
+  .t3-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+  .t3-row:hover{border-color:#C7D2FE}
+  .t3-row.me{border-color:var(--klein-line);box-shadow:0 0 0 2px var(--klein-bg)}
+  .t3-tag{display:inline-block;margin-bottom:3px;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:#F3F4F6;color:#4B5563;white-space:nowrap}
+  .t3-row.best .t3-tag{background:#DCFCE7;color:#166534}
+  .t3-row.me .t3-tag{background:var(--klein-bg);color:var(--klein)}
+  .t3-d{min-width:0}
+  .t3-d b{display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t3-d small{display:block;margin-top:1px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t3-p{text-align:right;white-space:nowrap}
+  .t3-p strong{display:block;font-size:16.5px;font-weight:900;color:var(--ink)}
+  .t3-row.best .t3-p strong{color:#166534}
+  .t3-p em{font-style:normal;font-size:12px;font-weight:700;color:var(--blue)}
+  .t3-more{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:8px;height:40px;border:0;border-radius:12px;background:var(--soft);color:var(--ink-2);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+  .t3-more svg{width:16px;height:16px}
+  @media (max-width:359px){ .t3-row{gap:7px;padding:10px} .t3-d b{font-size:13px} .t3-p strong{font-size:15px} }
+  /* 套用中的條件（直飛、12 月…）＋看全部日期 */
+  .sh-applied{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:var(--klein-bg);color:var(--klein);font-size:13px;font-weight:600}
+  .sh-applied span{min-width:0}
+  .sh-applied b{font-weight:800}
+  .sh-applied button{margin-left:auto;border:0;background:#fff;color:var(--klein);font:inherit;font-size:12.5px;font-weight:800;padding:5px 11px;border-radius:999px;cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--klein-line);white-space:nowrap}
   /* 最便宜的那組：淡綠底、綠色價格 */
   .opt.best{background:linear-gradient(90deg,#ECFDF3,#fff 78%)}
   .opt.best .pp strong, .opt.best .pp span{color:#166534}
@@ -1472,6 +1499,7 @@ function placementOf(a){
     if (a.closest(".win")) return "lucky";
     if (a.closest(".sh-sticky")) return "calbook";
     if (a.closest(".opt")) return "calopt";
+    if (a.closest(".t3")) return "caltop";
     if (a.closest(".vs")) return "calvs";
     return "sheet";
   }
@@ -1862,14 +1890,30 @@ function modeFilteredRaw(){
   );
 }
 // 依目前條件篩選（不含「月份」），讓月份按鈕能顯示各月最低價
-function baseFiltered(){
-  return modeFiltered().filter(f =>
-    okCountry(f.country) &&
-    (!state.conds.has("direct") || f.direct) &&
+// 額外條件（直飛、週末、五天前後）：清單、大圖、雷達、幫我選、價格日曆都用同一套
+function condOK(f){
+  return (!state.conds.has("direct") || f.direct) &&
     (!state.conds.has("weekend") || isWeekend(f)) &&
-    (!state.conds.has("five") || state.type !== "rt" || isAboutFive(f)) &&
-    (!state.budget || f.price <= state.budget)
-  );
+    (!state.conds.has("five") || state.type !== "rt" || isAboutFive(f));
+}
+function baseFiltered(){
+  return modeFiltered().filter(f => okCountry(f.country) && condOK(f) && (!state.budget || f.price <= state.budget));
+}
+// 畫面上看得到的票（清單、限時動態、大圖、雷達、幫我選）：全部條件都套用（含月份），價格才會前後一致
+function listFiltered(){ return baseFiltered().filter(f => okMonth(f.dep)); }
+// 套用中的條件，寫成給人看的字：日本・直飛・12 月
+function routeFilterNames(){
+  const out = [];
+  if (state.conds.has("direct")) out.push("直飛");
+  if (state.conds.has("weekend")) out.push("週末");
+  if (state.conds.has("five") && state.type === "rt") out.push("五天前後");
+  const ms = [...state.months].sort();
+  if (ms.length) out.push(ms.length <= 2 ? ms.map(m => Number(m.slice(5)) + " 月").join("、") : `${ms.length} 個月`);
+  return out;
+}
+function heroFilterLabel(){
+  const cs = MAIN_COUNTRIES.filter(c => state.countries.has(c));
+  return [...(cs.length ? [cs.length <= 2 ? cs.map(c => COUNTRY_SHORT[c]).join("、") : `${cs.length} 個國家`] : []), ...routeFilterNames()].join("・");
 }
 // 預算選項（來回／單程不同）
 function budgetOptions(){ return state.type === "rt" ? [0, 5000, 8000, 12000] : [0, 3000, 5000, 8000]; }
@@ -1889,10 +1933,14 @@ function routeMedian(f){
 }
 function savingPct(f){ const m = routeMedian(f); if (!m) return 0; const pct = Math.round((1 - f.price / m) * 100); return pct >= 15 ? pct : 0; }
 // 同一條航線的所有日期（目前分頁＋來回／單程＋出發地），依航線分組後記住
+let routeAll = false; // 價格日曆「不套用條件」：暫時不套用額外條件和月份
+function withRouteAll(fn){ const s0 = routeAll; routeAll = true; try { return fn(); } finally { routeAll = s0; } }
 function routeFlights(o, d){
-  const map = memo("route|" + modeKey(), () => {
+  const key = routeAll ? "all" : [...state.conds].sort().join(",") + "/" + [...state.months].sort().join(",");
+  const map = memo("route|" + modeKey() + "|" + key, () => {
     const groups = new Map();
     for (const f of modeFiltered()){
+      if (!routeAll && !(condOK(f) && okMonth(f.dep))) continue;
       const rk = f.o + "-" + canon(f.d);
       let best = groups.get(rk); if (!best) groups.set(rk, best = new Map());
       const k = f.dep + "|" + (f.ret || ""), cur = best.get(k);
@@ -1977,7 +2025,7 @@ function flightCard(f, opt = {}){
   const slides = (n ? spots : [[null, city]]).map(([w, t], i) =>
     `<div class="ph ig-sl g-${esc(f.country || "")}"${n > 1 ? ` aria-label="第 ${i + 1} 張，共 ${n} 張：${esc(t)}"` : ""}>${photoHTML(w, f.country, t, 960, false)}<span class="ig-tag">${icon("pin")}${esc(t)}</span></div>`).join("");
   return `
-  <article class="card ig${opt.pick ? " pick" : ""}${opt.rank === 1 ? " best" : ""}${save ? " deal" : ""}">
+  <article class="card ig${opt.pick ? " pick" : ""}${opt.rank === 1 ? " best" : ""}${save ? " deal" : ""}" data-fdep="${esc(f.dep)}" data-fret="${esc(f.ret || "")}">
     <header class="ig-head"${go}>${logoHTML(f.airline) || `<span class="logo"><span class="code">${esc(f.airline || "✈")}</span></span>`}<span class="ig-who"><b class="ig-name">${esc(air)}</b><span class="ig-sub">${esc(ORIGIN_NAME[f.o])}出發</span></span></header>
     <div class="ph ig-ph g-${esc(f.country || "")}"${go}${toCal ? ` role="button" tabindex="0" aria-label="${label}，看價格日曆"` : ""} data-i="0" data-n="${Math.max(n, 1)}">
       <div class="ig-track">${slides}</div>
@@ -1998,7 +2046,7 @@ function flightCard(f, opt = {}){
       <p>機票傳送門 👉 <a class="ig-link" href="${esc(url)}" target="_blank" rel="noopener sponsored">tw.trip.com/${route}</a></p>
       ${opt.pick && opt.note ? `<p class="memo">${esc(opt.note)}</p>` : ""}
     </div>
-    ${opt.alt && opt.alt.length ? `<div class="alt"><span>也可從</span>${opt.alt.slice(0, 3).map(a => `<button class="alt-o" data-route="${esc(a.o)}-${esc(a.d)}" aria-label="${esc(ORIGIN_NAME[a.o])}出發 ${money(a.price)} 起，看日期">${esc(ORIGIN_NAME[a.o])} <b>${Math.round(a.price).toLocaleString("en-US")}</b></button>`).join("")}</div>` : ""}
+    ${opt.alt && opt.alt.length ? `<div class="alt"><span>也可從</span>${opt.alt.slice(0, 3).map(a => `<button class="alt-o" data-route="${esc(a.o)}-${esc(a.d)}" data-fdep="${esc(a.dep)}" data-fret="${esc(a.ret || "")}" aria-label="${esc(ORIGIN_NAME[a.o])}出發 ${money(a.price)} 起，看日期">${esc(ORIGIN_NAME[a.o])} <b>${Math.round(a.price).toLocaleString("en-US")}</b></button>`).join("")}</div>` : ""}
   </article>`;
 }
 // IG 照片左右滑：圓點、1/5、左右箭頭跟著現在那一張
@@ -2055,8 +2103,9 @@ let heroSig = null, heroCounted = false; // 大圖內容沒變就不重畫；價
 function renderHero(){
   const box = $("#hero");
   if (!state.loaded){ clearInterval(heroTimer); heroSig = null; box.innerHTML = heroLoading(); return; }
-  const top = cheapestPerCity(modeFiltered()).filter(f => flightUrl(f)).slice(0, CONFIG.heroSlides);
-  const sig = [state.mode, innerWidth, ...top.map(f => [f.o, f.d, f.dep, f.ret, f.price, f.airline].join(","))].join("|");
+  const top = cheapestPerCity(listFiltered()).filter(f => flightUrl(f)).slice(0, CONFIG.heroSlides);
+  const lab = heroFilterLabel();
+  const sig = [state.mode, innerWidth, lab, ...top.map(f => [f.o, f.d, f.dep, f.ret, f.price, f.airline].join(","))].join("|");
   if (sig === heroSig) return; // 一樣就不動（不會閃、不會重新跳數字）
   const again = heroSig !== null && heroCounted; // 不是第一次：直接顯示，不再跳數字
   heroSig = sig;
@@ -2070,7 +2119,7 @@ function renderHero(){
       <div class="slide g-JP ph" style="display:block">
         ${photoHTML("Mount Fuji", "JP", "富士山", 1280, true)}
         <div class="in"><div class="wrap"><span class="eyebrow">${icon("compass")}下一趟旅行，從這裡開始</span></div>
-          <div class="wrap"><h2>想去哪裡？</h2><div class="lm">今天的低價票還在整理，先看下面的熱門航線</div>
+          <div class="wrap"><h2>想去哪裡？</h2><div class="lm">${lab ? `「${esc(lab)}」目前沒有預估低價，改一下條件看看` : "今天的低價票還在整理，先看下面的熱門航線"}</div>
             <a class="hero-cta" href="${esc(url)}" target="_blank" rel="noopener sponsored">去 Trip.com 找機票${ARROW()}</a></div></div>
       </div>`];
   } else {
@@ -2080,7 +2129,7 @@ function renderHero(){
       <div class="slide" style="display:block" data-i="${i}"><div class="s3d ph g-${esc(f.country || "")}">
         ${photoHTML(lm && lm[0], f.country, lm ? lm[1] : cityName(f.d), 1280, true)}${seasonFX(f.d, Number(f.dep.slice(5, 7)))}
         <div class="in">
-          <div class="wrap"><span class="eyebrow">${fsc ? icon("plane") + "傳統航空" : icon("flame") + "最便宜"}・第 ${i + 1} 名</span></div>
+          <div class="wrap"><span class="eyebrow">${fsc ? icon("plane") : icon("flame")}<span class="eb-t">${lab ? esc(lab) + "・" : ""}${fsc ? "傳統航空" : state.mode === "lcc" ? "廉價航空" : "最便宜"}・第 ${i + 1} 名</span></span></div>
           <div class="wrap has-pass">
             <div class="h2w"><h2>${esc(cityName(f.d))}</h2></div>
             ${passHTML(f, true)}
@@ -2161,7 +2210,7 @@ function renderHero(){
    ==================================================================== */
 // 限時動態：最左邊「設定」；後面是符合設定（出發地、國家、月份、條件）的城市，一個城市一顆
 // 綠框＝極力推薦（比平常便宜，或是這批裡最便宜的三分之一）、紅框＝普通偏便宜
-function storyFlights(){ return cheapestPerCity(baseFiltered().filter(f => okMonth(f.dep))).filter(f => flightUrl(f)); }
+function storyFlights(){ return cheapestPerCity(listFiltered()).filter(f => flightUrl(f)); }
 function isGreat(f, cut){ return savingPct(f) > 0 || f.price <= cut; }
 function activeCount(){ return state.origins.size + state.countries.size + state.months.size + state.conds.size + (state.type === "ow" ? 1 : 0); }
 // 「航線」圈圈旁邊繞著轉的小粒子
@@ -2180,7 +2229,7 @@ function renderTiles(){
   const great = list.filter(f => isGreat(f, cut)), rest = list.filter(f => !isGreat(f, cut));
   const html = [...great, ...rest].map(f => {
     const g = isGreat(f, cut), c = f.country, lm = landmarkOf(f.d), name = cityName(f.d);
-    return `<button class="tile story" data-route="${esc(f.o)}-${esc(f.d)}" aria-label="${esc(name)}，${g ? "極力推薦" : "普通偏便宜"}，${money(f.price)} 起，看這條航線">
+    return `<button class="tile story" data-route="${esc(f.o)}-${esc(f.d)}" data-fdep="${esc(f.dep)}" data-fret="${esc(f.ret || "")}" aria-label="${esc(name)}，${g ? "極力推薦" : "普通偏便宜"}，${money(f.price)} 起，看這條航線">
       <span class="ring ${g ? "go" : "ok"}"><span class="ph g-${esc(c || "")}">${photoHTML(lm && lm[0], c, lm ? lm[1] : name, 500, false, true)}</span></span>
       <span class="t"><b>${esc(name)}</b><span>${money(f.price)}</span></span></button>`;
   }).join("");
@@ -2315,8 +2364,8 @@ function fireworks(el){
   box.innerHTML = h; document.body.appendChild(box); setTimeout(() => box.remove(), 1300);
 }
 function clearFilters(){
-  state.countries.clear(); state.months.clear(); state.conds.clear(); syncMode(); state.budget = 0; resetPage();
-  renderFlights(); scrollToList();
+  state.countries.clear(); state.months.clear(); state.conds.clear(); syncMode(); syncAir(); syncTree(); state.budget = 0; resetPage();
+  renderHero(); renderFlights(); scrollToList();
 }
 function renderFlights(){
   for (const m of [...state.months]) if (!monthKeys().includes(m)) state.months.delete(m);
@@ -2474,15 +2523,15 @@ function hotelDateOptions(){
 // 某個城市最便宜的來回機票（便宜機票分頁、不限出發地），酒店城市卡用
 function withAllOrigins(fn){ const o = state.origins; state.origins = new Set(); try { return fn(); } finally { state.origins = o; } }
 function cityFlightDeal(c){
-  return withMode("all", "rt", () => withAllOrigins(() => {
+  return withRouteAll(() => withMode("all", "rt", () => withAllOrigins(() => {
     let best = null;
     for (const o of new Set(Object.values(ORIGIN_GROUP))) for (const f of routeFlights(o, c)) if (!best || f.price < best.price) best = f;
     return best;
-  }));
+  })));
 }
 // 從酒店城市卡打開那個城市的價格日曆（便宜機票・來回、不限出發地）
 function openHotelRoute(o, d){
-  const html = withMode("all", "rt", () => withAllOrigins(() => routeSheetHTML(o, d)));
+  const html = withRouteAll(() => withMode("all", "rt", () => withAllOrigins(() => routeSheetHTML(o, d, { hotel: true }))));
   if (html) openSheet(html, true);
 }
 function renderHotelCities(){
@@ -2722,8 +2771,8 @@ function bindMulti(el, set, after){
   });
 }
 bindMulti($("#origin"), state.origins, () => { syncTree(); monthWithResults(); renderHero(); renderFlights(); });
-bindMulti($("#countries"), state.countries, () => { monthWithResults(); renderFlights(); });
-bindMulti($("#months"), state.months, () => renderFlights());
+bindMulti($("#countries"), state.countries, () => { monthWithResults(); renderHero(); renderFlights(); });
+bindMulti($("#months"), state.months, () => { renderHero(); renderFlights(); });
 $("#tiles").addEventListener("click", e => { if (e.target.closest(".tile-set")) openSet(); });
 { let raf = 0; const kick = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; syncStories(); }); };
   $("#tiles").addEventListener("scroll", kick, { passive: true }); addEventListener("resize", kick); }
@@ -2733,7 +2782,7 @@ function monthWithResults(){
   const has = (m) => baseFiltered().some(f => f.dep.startsWith(m));
   for (const m of [...state.months]) if (!has(m)) state.months.delete(m); // 選的月份沒票了就拿掉（都沒了＝全部）
 }
-$("#clearC").addEventListener("click", () => { state.countries.clear(); resetPage(); renderFlights(); });
+$("#clearC").addEventListener("click", () => { state.countries.clear(); resetPage(); renderHero(); renderFlights(); });
 // 設定面板：打開時記一筆瀏覽紀錄（手機返回鍵＝關掉），Esc、X、背景、看結果都能關
 let setOpen = false;
 function openSet(){
@@ -2769,7 +2818,7 @@ $("#filters").addEventListener("click", e => {
   on ? state.conds.add(v) : state.conds.delete(v); // 可複選：再點一次取消
   if (on) fireworks(b);
   syncMode(); resetPage(); monthWithResults();
-  if (state.mode !== prevMode) renderHero(); // 只看廉航／傳統時，大圖也只放那種航空
+  renderHero(); // 大圖跟清單同一組條件
   renderFlights();
 });
 $("#moreBtn").addEventListener("click", () => { state.shown += CONFIG.pageSize(); renderFlights(); });
@@ -3032,7 +3081,7 @@ function twTime(){ const t = new Date(Date.now() + 8 * 3600e3); return `${String
 const TZ = { JP:"比台灣快 1 小時", KR:"比台灣快 1 小時", TH:"比台灣慢 1 小時", VN:"比台灣慢 1 小時", CN:"跟台灣一樣", HK:"跟台灣一樣" };
 const CURRENCY_NAME = { JP:"日圓", KR:"韓元", TH:"泰銖", VN:"越南盾", CN:"人民幣", HK:"港幣" };
 
-function routeSheetHTML(o, d){
+function routeSheetHTML(o, d, opt = {}){
   const list = routeFlights(o, d);
   if (!list.length) return "";
   const c = countryOf(d), lm = landmarkOf(d);
@@ -3124,17 +3173,38 @@ function routeSheetHTML(o, d){
       <div class="pp"><strong>${priceHTML(f.price)}</strong><span>${i === 0 && sorted.length > 1 ? "最便宜 →" : "訂這組 →"}</span></div></a>`;
   }).join("") + (fold ? `<button class="opt-more" data-optmore>再看 ${sorted.length - OPT_SHOW} 組日期<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>` : "");
   const url = flightUrl(cheapest);
+  // 最上面：你點的那組＋最便宜的 3 組（從 Threads、IG 點進來的人，先看自己那天能不能飛）
+  const byPrice = list.slice().sort((a, b) => a.price - b.price || a.dep.localeCompare(b.dep)).filter(f => flightUrl(f));
+  const fx = opt.focus && byPrice.find(f => f.dep === opt.focus.dep && (f.ret || "") === (opt.focus.ret || ""));
+  const rankOf = (f) => byPrice.indexOf(f) + 1;
+  const t3Row = (f, me) => { const r = rankOf(f), tag = me ? (r === 1 ? "你點的・最便宜" : "你點的") : r === 1 ? "最便宜" : `第 ${r} 便宜`;
+    const days = f.ret ? `${diffDays(f.dep, f.ret) + 1} 天` : "單程";
+    return `<a class="t3-row${me ? " me" : ""}${r === 1 ? " best" : ""}" href="${esc(flightUrl(f))}" target="_blank" rel="noopener sponsored" data-tdep="${f.dep}">
+      <span class="t3-d"><span class="t3-tag">${tag}</span><b>${esc(fmtDate(f.dep))}${f.ret ? " → " + esc(fmtDate(f.ret)) : ""}</b><small>${esc([f.airline ? airlineLabel(f.airline) : "", days, f.direct ? "直飛" : ((f.tr > 0 || f.rtr > 0) ? "轉機" : ""), bagShort(f)].filter(Boolean).join("・"))}</small></span>
+      <span class="t3-p"><strong>${priceHTML(f.price)}</strong><em>訂 →</em></span></a>`; };
+  const t3list = [...(fx ? [t3Row(fx, true)] : []), ...byPrice.filter(f => f !== fx).slice(0, 3).map(f => t3Row(f, false))].join("");
+  const names = opt.hotel ? [] : routeFilterNames();
+  const applied = !names.length ? "" : routeAll
+    ? `<div class="sh-applied"><span>目前顯示全部日期（沒套用：${esc(names.join("・"))}）</span><button data-routefilt>只看符合條件的</button></div>`
+    : `<div class="sh-applied"><span>已套用：${names.map(n => `<b>${esc(n)}</b>`).join("・")}</span><button data-routeall>不套用條件</button></div>`;
+  const top3 = `<section class="t3" aria-label="先看日期">
+      <h3 class="sh-h">先看日期<small>${fx ? "你點的＋" : ""}最便宜 ${Math.min(3, byPrice.length - (fx ? 1 : 0))} 組</small></h3>
+      ${applied}
+      <div class="t3-list">${t3list}</div>
+      ${list.length > 3 ? `<button class="t3-more" data-goto="dates">看全部 ${list.length} 組日期和日曆<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>` : ""}
+    </section>`;
   return `
     <div class="sh-head ph g-${esc(c || "")}">${photoHTML(lm && lm[0], c, lm ? lm[1] : cityName(d), 1280, true)}${seasonFX(d, cm)}${sheetRouteSVG()}
       <div class="cap"><div class="city">${esc(ORIGIN_NAME[o])} → ${esc(cityName(d))}</div><div class="lm">${icon("pin")}${esc(CITY_VIBE[canon(d)] || ((lm ? lm[1] + "・" : "") + (COUNTRIES[c] || "")))}</div></div></div>
     <div class="sh-body">
+      ${top3}
       <dl class="info">${info}</dl>
       <dl class="info costs">${costs}</dl>
       ${tc ? `<p class="cost-note">備註：酒店均以 2 人一間計算（最便宜的平價酒店參考價，不是即時價）</p>` : ""}
       <p class="cost-note checked">${icon("clock")}機票價格查到時間：${esc(state.updatedAt ? fmtTime(state.updatedAt) : "今天")}・預估價，實際以 Trip.com 為準</p>
       ${vs}
       ${hotelCrossSell(cheapest, "跟最便宜的機票同天")}
-      <h3 class="sh-h">幾組日期<small>${list.length} 組・${state.type === "rt" ? "來回" : "單程"}・便宜的在前</small></h3>
+      <h3 class="sh-h" id="shDates">幾組日期<small>${list.length} 組・${state.type === "rt" ? "來回" : "單程"}・便宜的在前</small></h3>
       <div class="opt-list">${opts}</div>
       <h3 class="sh-h">日曆<small>點日期跳到上面那組</small></h3>
       ${cal}
@@ -3148,22 +3218,36 @@ function routeSheetHTML(o, d){
 }
 const OPT_SHOW = 6;
 // 從機票卡打開價格日曆：卡片照片放大變成面板上方的大照片（瀏覽器支援 View Transitions 才有；不支援就直接打開）
+// 點的那張票（卡片、大圖、也可從…）：價格日曆最上面先放這一組
+function focusOf(el){ const h = el && el.closest && (el.dataset.fdep ? el : el.closest("[data-fdep]")); return h ? { dep: h.dataset.fdep, ret: h.dataset.fret || null } : null; }
 function openRouteFrom(el, o, d){
+  const focus = focusOf(el);
   const ph = el.closest(".card") && el.closest(".card").querySelector(".ph");
-  if (!MOTION || !document.startViewTransition || !ph || !$("#sheet").classList.contains("hidden")){ openRoute(o, d); return; }
+  if (!MOTION || !document.startViewTransition || !ph || !$("#sheet").classList.contains("hidden")){ openRoute(o, d, focus); return; }
   ph.style.viewTransitionName = "tripph";
   let head = null;
   const vt = document.startViewTransition(() => {
     ph.style.viewTransitionName = "";
-    openRoute(o, d);
+    openRoute(o, d, focus);
     head = document.querySelector("#sheet .sh-head"); if (head) head.style.viewTransitionName = "tripph";
   });
   const clean = () => { ph.style.viewTransitionName = ""; if (head) head.style.viewTransitionName = ""; };
   vt.finished.then(clean, clean);
 }
-function openRoute(o, d){
-  const html = routeSheetHTML(o, d);
+let lastRoute = null;
+function openRoute(o, d, focus){
+  lastRoute = { o, d, focus: focus || null };
+  // 條件太嚴、這條航線沒有符合的日期：直接看全部日期（面板上會寫沒套用哪些條件）
+  const html = routeSheetHTML(o, d, { focus }) || withRouteAll(() => routeSheetHTML(o, d, { focus }));
   if (html) openSheet(html, true); // 從別的面板（例如幫我選）點進來時，返回會回到原本那層
+}
+// 價格日曆裡「不套用條件／只看符合條件的」：原地重畫
+function redrawRoute(all){
+  if (!lastRoute) return;
+  const { o, d, focus } = lastRoute;
+  const html = all ? withRouteAll(() => routeSheetHTML(o, d, { focus })) : routeSheetHTML(o, d, { focus });
+  if (!html){ toast("符合條件的日期沒有了，先看全部"); return; }
+  $("#sheetBody").innerHTML = html; $("#sheet .sheet-panel").scrollTop = 0; queueImages();
 }
 // 暫時用指定的分頁／來回模式算資料（酒店頁的機票價格用「便宜機票・來回」）
 function withMode(mode, type, fn){
@@ -3217,7 +3301,7 @@ function passHTML(f, toCal){
   const days = f.ret ? `${diffDays(f.dep, f.ret) + 1} 日遊` : "單程";
   const tag = [days, f.direct ? "直飛" : ""].filter(Boolean).join("・");
   const label = `${esc(ORIGIN_NAME[f.o])}飛${esc(cityName(f.d))}，去程 ${esc(fmtDate(f.dep))}${f.ret ? `，回程 ${esc(fmtDate(f.ret))}` : ""}，${esc(tag)}，${f.ret ? "來回" : "單程"} ${money(f.price)} 起`;
-  return `${cal ? `<button class="pass" data-route="${esc(f.o)}-${esc(f.d)}" aria-label="${label}，看價格日曆">`
+  return `${cal ? `<button class="pass" data-route="${esc(f.o)}-${esc(f.d)}" data-fdep="${esc(f.dep)}" data-fret="${esc(f.ret || "")}" aria-label="${label}，看價格日曆">`
       : `<a class="pass" href="${esc(url)}" target="_blank" rel="noopener sponsored" aria-label="${label}，去 Trip.com 看機票">`}
               <span class="pass-route">
                 <span class="pr-end"><b>${esc(f.oAp || f.o)}</b><small>${esc(ORIGIN_NAME[f.o])}</small></span>
@@ -3256,7 +3340,9 @@ function flapHTML(name, last){
 let slotTimer = null;
 let confettiTimer = null;
 function lucky(){
-  const pool = cheapestPerCity(modeFiltered()).filter(f => flightUrl(f)).slice(0, 15);
+  // 照目前的條件抽；條件太嚴沒有票時，才從全部便宜票裡抽
+  let pool = cheapestPerCity(listFiltered()).filter(f => flightUrl(f)).slice(0, 15);
+  if (!pool.length) pool = cheapestPerCity(modeFiltered()).filter(f => flightUrl(f)).slice(0, 15);
   if (!pool.length){ toast("票還在載入，等一下再試"); return; }
   const pick = pool[Math.floor(Math.random() * pool.length)];
   const names = pool.map(f => cityName(f.d));
@@ -3293,7 +3379,7 @@ function lucky(){
 
 // 點擊粒子：點下去的地方炸開一圈小粒子（彩色圓點＋小星星＋一圈光環）；訂票、打開日曆這種重要的點擊炸大一點
 const TAP_COLORS = ["#FFC72C", "#FF8A00", "#E11D48", "#4F7BFF", "#22C55E", "#B32ADB"];
-const TAP_SEL = PRESS_LIST() + ", .fav-btn, .alt-o, .more-d, .st-nav, .opt-more, .day[data-day], .vs-c, #openSet, .ig-act, .ig-nav, .ig-link";
+const TAP_SEL = PRESS_LIST() + ", .fav-btn, .alt-o, .more-d, .st-nav, .opt-more, .day[data-day], .vs-c, #openSet, .ig-act, .ig-nav, .ig-link, .t3-row, .t3-more, .sh-applied button";
 const TAP_BIG = ".cta, .opt, .pass, .hero-cta, .vs-c, .card, .tile.story, #luckyBtn, #again";
 let tapLayer = null, tapLive = 0;
 function tapBurst(x, y, big){
@@ -3374,12 +3460,15 @@ document.addEventListener("click", e => {
   if (day){
     document.querySelectorAll(".day.sel").forEach(x => x.classList.remove("sel")); day.classList.add("sel");
     document.querySelectorAll(".opt.hi").forEach(x => x.classList.remove("hi"));
-    const opt = document.querySelector(`.opt[data-dep="${day.dataset.day}"]`);
+    const opt = document.querySelector(`#sheet .opt-list .opt[data-dep="${day.dataset.day}"]`);
     if (opt){ if (opt.classList.contains("x")) opt.closest(".opt-list").classList.add("all"); // 收起來的那組先展開
       opt.classList.add("hi"); opt.scrollIntoView({ behavior: "smooth", block: "center" }); }
     return;
   }
   const om = t.closest("[data-optmore]"); if (om){ om.closest(".opt-list").classList.add("all"); return; }
+  if (t.closest("[data-routeall]")){ redrawRoute(true); return; }
+  if (t.closest("[data-routefilt]")){ redrawRoute(false); return; }
+  if (t.closest('[data-goto="dates"]')){ const h = document.querySelector("#sheet #shDates"); if (h) h.scrollIntoView({ behavior: MOTION ? "smooth" : "auto", block: "start" }); return; }
   const sn = t.closest("[data-stnav]"); if (sn){ const tl = $("#tiles"); tl.scrollBy({ left: Number(sn.dataset.stnav) * tl.clientWidth * 0.8, behavior: MOTION ? "smooth" : "auto" }); return; }
 
 });
@@ -3391,11 +3480,11 @@ $("#sheet .sheet-x").innerHTML = icon("close");
 function fillSeoRoute(){
   const box = document.getElementById("seoLive"); if (!box || !window.SEO_ROUTE) return;
   const [o, d] = window.SEO_ROUTE.split("-");
-  const all = withMode("all", "rt", () => withAllOrigins(() => routeFlights(o, d)));
+  const all = withRouteAll(() => withMode("all", "rt", () => withAllOrigins(() => routeFlights(o, d))));
   if (!all.length) return;
   const best = all.reduce((m, x) => x.price < m.price ? x : m);
   const byM = new Map(); for (const f of all){ const k = f.dep.slice(0, 7), c = byM.get(k); if (!c || f.price < c.price) byM.set(k, f); }
-  const minOf = (mode) => withMode(mode, "rt", () => withAllOrigins(() => routeFlights(o, d))).reduce((m, x) => !m || x.price < m.price ? x : m, null);
+  const minOf = (mode) => withRouteAll(() => withMode(mode, "rt", () => withAllOrigins(() => routeFlights(o, d)))).reduce((m, x) => !m || x.price < m.price ? x : m, null);
   const vl = minOf("lcc"), vf = minOf("fsc");
   box.innerHTML = `<p class="seo-now">${icon("clock")}<span>${esc(state.updatedAt ? fmtTime(state.updatedAt) : "今天")} 查到：${esc(ORIGIN_NAME[o])}飛${esc(cityName(d))}來回最低 <b>${money(best.price)}</b> 起（${esc(fmtDate(best.dep))} → ${esc(fmtDate(best.ret))}・${esc(airlineLabel(best.airline))}${bagShort(best) ? "・" + esc(bagShort(best)) : ""}）</span></p>
     <table class="seo-t"><thead><tr><th>出發月份</th><th>來回最低價</th><th>航空公司</th></tr></thead><tbody>
@@ -3549,7 +3638,7 @@ const RADAR_MAX = 3300, RADAR_R = 178;
 const radarR = (km) => RADAR_R * Math.sqrt(Math.min(km, RADAR_MAX) / RADAR_MAX);
 function renderRadar(){
   const sec = $("#radarSec");
-  const all = cheapestPerCity(modeFiltered()).filter(f => COORDS[canon(f.d)]);
+  const all = cheapestPerCity(listFiltered()).filter(f => COORDS[canon(f.d)]);
   const RADAR_MAX_PTS = 35; // 城市太多會擠，只畫最便宜的 35 個
   const pts = all.slice(0, RADAR_MAX_PTS);
   $("#radarSub").textContent = "越綠越便宜，點一下看日期";

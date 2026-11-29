@@ -689,6 +689,63 @@ try {
     await page.close();
   }
 
+  // 同一組條件（日本＋直飛）：大圖、雷達、限時動態、清單看到的城市和價格要一樣；價格日曆也照直飛
+  {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.route("**/*workers.dev/**", r => r.fulfill({ contentType: "application/json", body: JSON.stringify(r.request().url().includes("part=fsc") ? FSC : MOCK) }));
+    await page.goto(base); await page.waitForSelector("#flightList .card");
+    await setClick(page, '#countries button[data-v="JP"]');
+    await setClick(page, '#filters button[data-v="direct"]');
+    const st = await page.evaluate(() => {
+      const slides = [...document.querySelectorAll("#hero .slide")].map(s => ({ city: s.querySelector("h2")?.textContent || "", price: Number(s.querySelector(".pass strong[data-v]")?.dataset.v), eb: s.querySelector(".eyebrow")?.textContent || "",
+        d: (s.querySelector(".pass")?.dataset.route || "-").split("-")[1] }));
+      const cards = [...document.querySelectorAll("#flightList .card.ig")].map(c => ({ city: c.querySelector(".cty").textContent, price: Number(c.querySelector(".ig-price strong").dataset.v) }));
+      const notJP = (d) => countryOf(d) !== "JP";
+      return { slides, cards, heroNotDirect: cheapestPerCity(listFiltered()).filter(f => !f.direct).length,
+        radarBad: [...document.querySelectorAll("#radar .pt")].map(g => g.dataset.route.split("-")[1]).filter(notJP),
+        storyBad: [...document.querySelectorAll("#tiles .tile.story")].map(t => t.dataset.route.split("-")[1]).filter(notJP) };
+    });
+    if (!st.slides.length) problems.push("選了日本＋直飛，大圖沒有東西");
+    if (await page.evaluate((ds) => ds.some(d => d && countryOf(d) !== "JP"), st.slides.map(s => s.d))) problems.push(`選了日本，大圖還出現其他國家：${st.slides.map(s => s.city)}`);
+    if (st.slides.some(s => !s.eb.includes("日本") || !s.eb.includes("直飛"))) problems.push(`大圖小標沒寫出套用的條件：${st.slides.map(s => s.eb)}`);
+    if (st.slides[0] && st.cards[0] && (st.slides[0].city !== st.cards[0].city || st.slides[0].price !== st.cards[0].price)) problems.push(`大圖第一名跟清單第一張不一樣：${JSON.stringify([st.slides[0], st.cards[0]])}`);
+    for (const s of st.slides) { const c = st.cards.find(x => x.city === s.city); if (c && c.price !== s.price) problems.push(`大圖和清單同一個城市價格不一樣：${s.city} ${s.price}／${c.price}`); }
+    if (st.heroNotDirect) problems.push("選了直飛，畫面上還有轉機的票");
+    if (st.radarBad.length) problems.push(`選了日本，雷達還出現其他國家：${st.radarBad}`);
+    if (st.storyBad.length) problems.push(`選了日本，限時動態還出現其他國家：${st.storyBad}`);
+    // 價格日曆：大阪只剩直飛；寫出「已套用：直飛」；按「不套用條件」才看到轉機，再按「只看符合條件的」回來
+    await page.evaluate(() => { sheetFrom = ""; openRoute("TPE", "OSA"); });
+    await page.waitForSelector("#sheet:not(.hidden) .opt");
+    const rows = () => page.$$eval("#sheet .opt-list .opt .d2, #sheet .t3-row small", els => els.map(e => e.textContent));
+    const r1 = await rows(), ap1 = await page.textContent("#sheet .sh-applied").catch(() => "");
+    if (r1.some(t => t.includes("轉機"))) problems.push(`選了直飛，價格日曆還有轉機的日期：${r1}`);
+    if (!ap1.includes("已套用") || !ap1.includes("直飛")) problems.push(`價格日曆沒寫出套用的條件：${ap1}`);
+    await page.click("#sheet [data-routeall]"); await page.waitForTimeout(200);
+    const r2 = await rows();
+    if (!r2.some(t => t.includes("轉機"))) problems.push("按「不套用條件」後還是看不到轉機的日期");
+    if (!(await page.$("#sheet [data-routefilt]"))) problems.push("不套用條件時，要有「只看符合條件的」按鈕");
+    await page.click("#sheet [data-routefilt]"); await page.waitForTimeout(200);
+    if ((await rows()).some(t => t.includes("轉機"))) problems.push("按「只看符合條件的」後又出現轉機的日期");
+    await page.keyboard.press("Escape"); await page.waitForTimeout(300);
+    // 點卡片打開價格日曆：大圖下面第一個就是日期，「你點的」那組放最上面
+    const fc = await page.$("#flightList .card.ig .ig-ph"); await fc.scrollIntoViewIfNeeded();
+    const fb = await fc.boundingBox(); await page.mouse.click(fb.x + fb.width / 2, fb.y + fb.height / 2);
+    await page.waitForSelector("#sheet:not(.hidden) .t3");
+    const tp = await page.evaluate(() => ({ me: document.querySelector("#sheet .t3-row.me")?.dataset.tdep || "", want: document.querySelector("#flightList .card.ig").dataset.fdep,
+      first: document.querySelector("#sheet .sh-body").firstElementChild?.className || "", n: document.querySelectorAll("#sheet .t3-row").length,
+      prices: [...document.querySelectorAll("#sheet .t3-row:not(.me) .t3-p strong")].map(e => Number(e.textContent.replace(/[^0-9]/g, ""))) }));
+    if (tp.me !== tp.want) problems.push(`價格日曆最上面沒有先放你點的那組：${tp.me}（應為 ${tp.want}）`);
+    if (!/\bt3\b/.test(tp.first)) problems.push(`價格日曆大圖下面第一個應該是日期：${tp.first}`);
+    if (tp.n < 1 || tp.n > 4) problems.push(`價格日曆最上面應該是 1～4 組：${tp.n}`);
+    if (tp.prices.some((p, i) => i && p < tp.prices[i - 1])) problems.push(`最上面那幾組沒有從便宜排到貴：${tp.prices}`);
+    await page.keyboard.press("Escape"); await page.waitForTimeout(300);
+    // 清除條件：大圖小標不再寫日本、直飛
+    await page.evaluate(() => clearFilters()); await page.waitForTimeout(200);
+    const eb = await page.$eval("#hero .slide .eyebrow", e => e.textContent).catch(() => "");
+    if (/日本|直飛/.test(eb)) problems.push(`清除條件後，大圖小標還寫著條件：${eb}`);
+    await page.close();
+  }
+
   // 記住上次的設定：關掉再打開還是同一組航線；分享連結打開時照連結、不蓋掉存的設定
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -774,6 +831,8 @@ try {
     if (cb !== "howtravle_ig_test_calbook") problems.push(`價格日曆訂票按鈕的 trip_sub1 不對：${cb}`);
     const co = await sub1Of(() => page.click("#sheet .opt"));
     if (co !== "howtravle_ig_test_calopt") problems.push(`價格日曆日期選項的 trip_sub1 不對：${co}`);
+    const ct = await sub1Of(() => page.click("#sheet .t3 .t3-row"));
+    if (ct !== "howtravle_ig_test_caltop") problems.push(`價格日曆最上面那幾組的 trip_sub1 應為 caltop：${ct}`);
     if (lastSub2) problems.push(`不是從卡片打開的價格日曆不該帶 trip_sub2：${lastSub2}`);
     // 機票卡和日期選項：廉航寫「託運另購」
     if (!(await page.$$eval("#flightList .card .bag-mini.lcc", els => els.some(e => e.textContent.includes("託運另購"))))) problems.push("廉航機票卡沒有寫「託運另購」");
