@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29",
+  "updated_at": "2026-11-30",
   "note": "價格日曆、IG 機票卡用的當地活動。c=城市代碼或國家代碼（可多個），s/e=開始/結束日，n=名稱，k=小圖（fire 花火、snow 雪、light 燈飾、lantern 燈籠、sakura 櫻花、flower 花、run 馬拉松、xmas 聖誕、water 潑水、fest 祭典），ok=true 已正式公布、false 照往年推估（畫面寫「約」），src=資料來源",
   "events": [
     {"c": "TYO", "s": "2026-11-12", "e": "2027-02-14", "n": "丸之內聖誕燈飾", "k": "light", "ok": true, "src": "https://www.fashion-press.net/news/152680"},
@@ -21,7 +21,7 @@
     {"c": "OSA", "s": "2027-03-27", "e": "2027-04-08", "n": "大阪城・京都賞櫻季", "k": "sakura", "ok": false, "src": "https://weathernews.jp/sakura/"},
     {"c": "OSA", "s": "2027-07-17", "e": "2027-07-17", "n": "京都祇園祭・山鉾巡行", "k": "fest", "ok": true, "src": "https://www.kyoto-gion-matsuri.jp/"},
     {"c": "OSA", "s": "2027-07-24", "e": "2027-07-25", "n": "天神祭奉納花火", "k": "fire", "ok": true, "src": "https://www.tenjinsan.com/"},
-    {"c": "OSA", "s": "2027-08-07", "e": "2027-08-07", "n": "淀川花火大會", "k": "fire", "ok": false, "src": "https://www.yodogawa-hanabi.com/"},
+    {"c": "OSA", "s": "2027-10-16", "e": "2027-10-16", "n": "淀川花火大會", "k": "fire", "ok": false, "src": "https://hanabi.walkerplus.com/detail/ar0727e00982/"},
     {"c": "NGO", "s": "2027-03-14", "e": "2027-03-14", "n": "名古屋女子馬拉松", "k": "run", "ok": true, "src": "https://prtimes.jp/main/html/rd/p/000000323.000022390.html"},
     {"c": "NGO", "s": "2027-07-11", "e": "2027-07-25", "n": "大相撲名古屋場所", "k": "fest", "ok": true, "src": "https://www.nikkei.com/article/DGXZQOKC29BAF0Z20C25A5000000/"},
     {"c": "SPK", "s": "2026-11-20", "e": "2027-03-14", "n": "札幌白色燈樹節", "k": "light", "ok": true, "src": "https://www.fashion-press.net/news/152001"},
@@ -69,7 +69,7 @@
     {"c": "CNX", "s": "2027-02-05", "e": "2027-02-07", "n": "清邁花卉節", "k": "flower", "ok": false, "src": "https://en.wikipedia.org/wiki/Chiang_Mai_Flower_Festival"},
     {"c": "CNX", "s": "2027-11-12", "e": "2027-11-13", "n": "清邁天燈節（Yi Peng）", "k": "lantern", "ok": false, "src": "https://www.tourismthailand.org/"},
     {"c": "TH", "s": "2027-04-13", "e": "2027-04-15", "n": "潑水節", "k": "water", "ok": true, "src": "https://www.officeholidays.com/countries/thailand/songkran.php"},
-    {"c": "TH", "s": "2027-11-13", "e": "2027-11-13", "n": "水燈節", "k": "lantern", "ok": false, "src": "https://www.tourismthailand.org/"},
+    {"c": "TH", "s": "2027-11-14", "e": "2027-11-14", "n": "水燈節", "k": "lantern", "ok": false, "src": "https://www.umetravel.com/loy-krathong-festival/dates.html"},
     {"c": "VN", "s": "2027-02-06", "e": "2027-02-09", "n": "越南新年（Tết，不少店休息）", "k": "fest", "ok": true, "src": "https://vietnam.travel/"},
     {"c": "SGN", "s": "2027-02-01", "e": "2027-02-09", "n": "阮惠春節花街", "k": "flower", "ok": false, "src": "https://nhandan.vn/ocop/duong-hoa-nguyen-hue-tet-binh-ngo-2026-lan-dau-tien-mang-hai-phien-ban-trai-nghiem-post943463.html"},
     {"c": "DAD", "s": "2027-06-05", "e": "2027-07-10", "n": "峴港國際煙火節", "k": "fire", "ok": false, "src": "https://diff.vn/"},
