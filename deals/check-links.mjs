@@ -21,6 +21,19 @@ const row = (o, d, oa, da, dep, ret, price, tr = 0, rtr = 0, airline = "IT") => 
   departure_at: dep + "T08:00:00+08:00", return_at: ret ? ret + "T18:00:00+09:00" : undefined,
   transfers: tr, return_transfers: ret ? rtr : undefined, link: "/search/TPE0101TYO1", airline,
 });
+// 當地活動：測試用固定的一份（日期跟著今天算）。正式的 events.json 每週會自動更新，不拿來測，另外用 check-events.mjs 檢查格式
+const TY = Number(day(0).slice(0, 4)), FEB = day(0).slice(5) < "02-01" ? TY : TY + 1; // 下一個 2 月
+const SRC = "https://example.com/event";
+const EVENTS_FIX = { updated_at: day(0), events: [
+  { c: "SPK", s: `${FEB}-02-04`, e: `${FEB}-02-11`, n: "札幌雪祭", k: "snow", ok: true, src: SRC },
+  { c: "SPK", s: `${FEB}-02-06`, e: `${FEB}-02-13`, n: "小樽雪燈之路", k: "snow", ok: true, src: SRC },
+  { c: "SPK", s: `${FEB - 1}-11-20`, e: `${FEB}-03-14`, n: "札幌白色燈樹節", k: "light", ok: true, src: SRC },
+  { c: ["OSA", "UKB"], s: `${FEB}-01-29`, e: `${FEB}-02-07`, n: "神戶光之祭（Luminarie）", k: "light", ok: true, src: SRC },
+  { c: "TYO", s: `${FEB}-01-10`, e: `${FEB}-01-24`, n: "大相撲一月場所（兩國國技館）", k: "fest", ok: true, src: SRC },
+  { c: "JP", s: `${FEB}-01-01`, e: `${FEB}-01-03`, n: "日本新年（初詣）", k: "light", ok: true, src: SRC },
+  { c: "HKG", s: `${TY}-12-31`, e: `${TY}-12-31`, n: "維港跨年煙火", k: "fire", ok: true, src: SRC },
+  { c: "OSA", s: day(20), e: day(24), n: "測試活動・大阪", k: "fest", ok: false, src: SRC },
+] };
 const MOCK = {
   updated_at: new Date().toISOString(),
   rows: [
@@ -132,8 +145,9 @@ const browser = await chromium.launch();
 // 一進來會自動打開「航線」設定（每次打開網站一次）；一般測試先跳過，下面另外測自動打開
 const SKIP_AUTOSET = () => { try { sessionStorage.setItem("howtravle_autoset_v1", "1"); } catch(e) {} };
 { const np = browser.newPage.bind(browser), nc = browser.newContext.bind(browser);
-  browser.newPage = async (o = {}) => { const { autoset, ...rest } = o; const p = await np({ reducedMotion: "reduce", ...rest }); if (!autoset) await p.addInitScript(SKIP_AUTOSET); return p; };
-  browser.newContext = async (o = {}) => { const { autoset, ...rest } = o; const c = await nc({ reducedMotion: "reduce", ...rest }); if (!autoset) await c.addInitScript(SKIP_AUTOSET); return c; }; }
+  const evRoute = (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(EVENTS_FIX) });
+  browser.newPage = async (o = {}) => { const { autoset, ...rest } = o; const p = await np({ reducedMotion: "reduce", ...rest }); if (!autoset) await p.addInitScript(SKIP_AUTOSET); await p.route("**/events.json", evRoute); return p; };
+  browser.newContext = async (o = {}) => { const { autoset, ...rest } = o; const c = await nc({ reducedMotion: "reduce", ...rest }); if (!autoset) await c.addInitScript(SKIP_AUTOSET); await c.route("**/events.json", evRoute); return c; }; }
 try {
   for (const src of [null, "ig_day9"]) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
@@ -594,9 +608,9 @@ try {
     const fb = await page.evaluate(() => { const saved = EVENTS; EVENTS = null; try { return [festivalsOf("NRT", "2026-10").some(f => f.name.includes("鴻巢")), festivalsOf("TYO", "2026-11").length]; } finally { EVENTS = saved; } });
     if (!fb[0] || fb[1]) problems.push(`沒有 events.json 時，固定規則的節慶不對：${fb}`);
     // events.json：城市（機場代碼也行）、整個國家、一個活動給好幾個城市、跨天的活動
-    await page.waitForFunction(() => EVENTS && EVENTS.length > 50, null, { timeout: 5000 }).catch(() => problems.push("沒有讀到 events.json 的當地活動"));
-    const ev = await page.evaluate(() => ({ spk: festivalsOf("CTS", "2027-02").map(f => f.name), kix: festivalsOf("KIX", "2027-01").map(f => f.name), tyo: festivalsOf("TYO", "2027-01").map(f => f.name),
-      mid: eventsBetween("SPK", "2027-02-08", "2027-02-09").map(f => f.name), long: festivalsOf("SPK", "2027-01").map(f => f.name), label: eventDateLabel({ date: "2027-02-04", end: "2027-02-11" }) }));
+    await page.waitForFunction((n) => EVENTS && EVENTS.length === n, EVENTS_FIX.events.length, { timeout: 5000 }).catch(() => problems.push("沒有讀到 events.json 的當地活動"));
+    const ev = await page.evaluate((F) => ({ spk: festivalsOf("CTS", `${F}-02`).map(f => f.name), kix: festivalsOf("KIX", `${F}-01`).map(f => f.name), tyo: festivalsOf("TYO", `${F}-01`).map(f => f.name),
+      mid: eventsBetween("SPK", `${F}-02-08`, `${F}-02-09`).map(f => f.name), long: festivalsOf("SPK", `${F}-01`).map(f => f.name), label: eventDateLabel({ date: `${F}-02-04`, end: `${F}-02-11` }) }), FEB);
     if (!ev.spk.includes("札幌雪祭") || !ev.spk.includes("小樽雪燈之路")) problems.push(`札幌 2 月沒有雪祭、小樽雪燈之路：${ev.spk}`);
     if (!ev.kix.some(n => n.includes("神戶光之祭"))) problems.push(`大阪 1 月沒有神戶光之祭（一個活動給好幾個城市）：${ev.kix}`);
     if (!ev.tyo.some(n => n.includes("大相撲")) || !ev.tyo.some(n => n.includes("日本新年"))) problems.push(`東京 1 月應該有大相撲和整個日本的新年：${ev.tyo}`);
@@ -604,11 +618,11 @@ try {
     if (!ev.long.includes("札幌白色燈樹節")) problems.push(`跨好幾個月的燈飾，中間的月份也要列出來：${ev.long}`);
     if (ev.label !== "2/4–2/11") problems.push(`活動日期的寫法不對：${ev.label}`);
     // 札幌 2 月有票：日曆列出「2/4–2/11 札幌雪祭」，雪祭那幾天底下有淡淡的紅線
-    await page.evaluate(() => { addRows([{ origin: "TPE", destination: "CTS", origin_airport: "TPE", destination_airport: "CTS", price: 9876, airline: "IT",
-      departure_at: "2027-02-05T08:00:00+08:00", return_at: "2027-02-09T18:00:00+09:00", transfers: 0, return_transfers: 0 }]); openRoute("TPE", "SPK"); });
+    await page.evaluate((F) => { addRows([{ origin: "TPE", destination: "CTS", origin_airport: "TPE", destination_airport: "CTS", price: 9876, airline: "IT",
+      departure_at: `${F}-02-05T08:00:00+08:00`, return_at: `${F}-02-09T18:00:00+09:00`, transfers: 0, return_transfers: 0 }]); openRoute("TPE", "SPK"); }, FEB);
     await page.waitForSelector("#sheet .cal");
-    const sp = await page.evaluate(() => { const cal = [...document.querySelectorAll("#sheet .cal")].find(c => c.querySelector("h4").textContent.includes("2027 年 2 月"));
-      return cal ? { list: cal.querySelector(".fest-list")?.textContent || "", on: cal.querySelectorAll(".day.fest-on").length, first: !!cal.querySelector('.day.fest[aria-label*="2月4日"] .fz, .day.fest[data-day="2027-02-04"] .fz') } : null; });
+    const sp = await page.evaluate((F) => { const cal = [...document.querySelectorAll("#sheet .cal")].find(c => c.querySelector("h4").textContent.includes(`${F} 年 2 月`));
+      return cal ? { list: cal.querySelector(".fest-list")?.textContent || "", on: cal.querySelectorAll(".day.fest-on").length, first: !!cal.querySelector(`.day.fest[aria-label*="2月4日"] .fz, .day.fest[data-day="${F}-02-04"] .fz`) } : null; }, FEB);
     if (!sp || !sp.list.includes("2/4–2/11") || !sp.list.includes("札幌雪祭") || sp.on < 5 || !sp.first) problems.push(`札幌 2 月日曆沒有畫出雪祭（跨天）：${JSON.stringify(sp)}`);
     await page.keyboard.press("Escape"); await page.waitForTimeout(300);
     // 12/31 出發的香港：日曆那天畫小花火、下面列出「維港跨年煙火」
@@ -672,6 +686,63 @@ try {
     await page.focus("#flightList .card.ig .ig-ph"); await page.keyboard.press("Enter");
     await page.waitForSelector("#sheet:not(.hidden) .opt", { timeout: 3000 }).catch(() => problems.push("IG 照片按 Enter 沒有打開價格日曆"));
     await checkLinks(page, "IG 機票卡", "howtravle_ig_test");
+    await page.close();
+  }
+
+  // 同一組條件（日本＋直飛）：大圖、雷達、限時動態、清單看到的城市和價格要一樣；價格日曆也照直飛
+  {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.route("**/*workers.dev/**", r => r.fulfill({ contentType: "application/json", body: JSON.stringify(r.request().url().includes("part=fsc") ? FSC : MOCK) }));
+    await page.goto(base); await page.waitForSelector("#flightList .card");
+    await setClick(page, '#countries button[data-v="JP"]');
+    await setClick(page, '#filters button[data-v="direct"]');
+    const st = await page.evaluate(() => {
+      const slides = [...document.querySelectorAll("#hero .slide")].map(s => ({ city: s.querySelector("h2")?.textContent || "", price: Number(s.querySelector(".pass strong[data-v]")?.dataset.v), eb: s.querySelector(".eyebrow")?.textContent || "",
+        d: (s.querySelector(".pass")?.dataset.route || "-").split("-")[1] }));
+      const cards = [...document.querySelectorAll("#flightList .card.ig")].map(c => ({ city: c.querySelector(".cty").textContent, price: Number(c.querySelector(".ig-price strong").dataset.v) }));
+      const notJP = (d) => countryOf(d) !== "JP";
+      return { slides, cards, heroNotDirect: cheapestPerCity(listFiltered()).filter(f => !f.direct).length,
+        radarBad: [...document.querySelectorAll("#radar .pt")].map(g => g.dataset.route.split("-")[1]).filter(notJP),
+        storyBad: [...document.querySelectorAll("#tiles .tile.story")].map(t => t.dataset.route.split("-")[1]).filter(notJP) };
+    });
+    if (!st.slides.length) problems.push("選了日本＋直飛，大圖沒有東西");
+    if (await page.evaluate((ds) => ds.some(d => d && countryOf(d) !== "JP"), st.slides.map(s => s.d))) problems.push(`選了日本，大圖還出現其他國家：${st.slides.map(s => s.city)}`);
+    if (st.slides.some(s => !s.eb.includes("日本") || !s.eb.includes("直飛"))) problems.push(`大圖小標沒寫出套用的條件：${st.slides.map(s => s.eb)}`);
+    if (st.slides[0] && st.cards[0] && (st.slides[0].city !== st.cards[0].city || st.slides[0].price !== st.cards[0].price)) problems.push(`大圖第一名跟清單第一張不一樣：${JSON.stringify([st.slides[0], st.cards[0]])}`);
+    for (const s of st.slides) { const c = st.cards.find(x => x.city === s.city); if (c && c.price !== s.price) problems.push(`大圖和清單同一個城市價格不一樣：${s.city} ${s.price}／${c.price}`); }
+    if (st.heroNotDirect) problems.push("選了直飛，畫面上還有轉機的票");
+    if (st.radarBad.length) problems.push(`選了日本，雷達還出現其他國家：${st.radarBad}`);
+    if (st.storyBad.length) problems.push(`選了日本，限時動態還出現其他國家：${st.storyBad}`);
+    // 價格日曆：大阪只剩直飛；寫出「已套用：直飛」；按「不套用條件」才看到轉機，再按「只看符合條件的」回來
+    await page.evaluate(() => { sheetFrom = ""; openRoute("TPE", "OSA"); });
+    await page.waitForSelector("#sheet:not(.hidden) .opt");
+    const rows = () => page.$$eval("#sheet .opt-list .opt .d2, #sheet .t3-row small", els => els.map(e => e.textContent));
+    const r1 = await rows(), ap1 = await page.textContent("#sheet .sh-applied").catch(() => "");
+    if (r1.some(t => t.includes("轉機"))) problems.push(`選了直飛，價格日曆還有轉機的日期：${r1}`);
+    if (!ap1.includes("已套用") || !ap1.includes("直飛")) problems.push(`價格日曆沒寫出套用的條件：${ap1}`);
+    await page.click("#sheet [data-routeall]"); await page.waitForTimeout(200);
+    const r2 = await rows();
+    if (!r2.some(t => t.includes("轉機"))) problems.push("按「不套用條件」後還是看不到轉機的日期");
+    if (!(await page.$("#sheet [data-routefilt]"))) problems.push("不套用條件時，要有「只看符合條件的」按鈕");
+    await page.click("#sheet [data-routefilt]"); await page.waitForTimeout(200);
+    if ((await rows()).some(t => t.includes("轉機"))) problems.push("按「只看符合條件的」後又出現轉機的日期");
+    await page.keyboard.press("Escape"); await page.waitForTimeout(300);
+    // 點卡片打開價格日曆：大圖下面第一個就是日期，「你點的」那組放最上面
+    const fc = await page.$("#flightList .card.ig .ig-ph"); await fc.scrollIntoViewIfNeeded();
+    const fb = await fc.boundingBox(); await page.mouse.click(fb.x + fb.width / 2, fb.y + fb.height / 2);
+    await page.waitForSelector("#sheet:not(.hidden) .t3");
+    const tp = await page.evaluate(() => ({ me: document.querySelector("#sheet .t3-row.me")?.dataset.tdep || "", want: document.querySelector("#flightList .card.ig").dataset.fdep,
+      first: document.querySelector("#sheet .sh-body").firstElementChild?.className || "", n: document.querySelectorAll("#sheet .t3-row").length,
+      prices: [...document.querySelectorAll("#sheet .t3-row:not(.me) .t3-p strong")].map(e => Number(e.textContent.replace(/[^0-9]/g, ""))) }));
+    if (tp.me !== tp.want) problems.push(`價格日曆最上面沒有先放你點的那組：${tp.me}（應為 ${tp.want}）`);
+    if (!/\bt3\b/.test(tp.first)) problems.push(`價格日曆大圖下面第一個應該是日期：${tp.first}`);
+    if (tp.n < 1 || tp.n > 4) problems.push(`價格日曆最上面應該是 1～4 組：${tp.n}`);
+    if (tp.prices.some((p, i) => i && p < tp.prices[i - 1])) problems.push(`最上面那幾組沒有從便宜排到貴：${tp.prices}`);
+    await page.keyboard.press("Escape"); await page.waitForTimeout(300);
+    // 清除條件：大圖小標不再寫日本、直飛
+    await page.evaluate(() => clearFilters()); await page.waitForTimeout(200);
+    const eb = await page.$eval("#hero .slide .eyebrow", e => e.textContent).catch(() => "");
+    if (/日本|直飛/.test(eb)) problems.push(`清除條件後，大圖小標還寫著條件：${eb}`);
     await page.close();
   }
 
@@ -760,6 +831,8 @@ try {
     if (cb !== "howtravle_ig_test_calbook") problems.push(`價格日曆訂票按鈕的 trip_sub1 不對：${cb}`);
     const co = await sub1Of(() => page.click("#sheet .opt"));
     if (co !== "howtravle_ig_test_calopt") problems.push(`價格日曆日期選項的 trip_sub1 不對：${co}`);
+    const ct = await sub1Of(() => page.click("#sheet .t3 .t3-row"));
+    if (ct !== "howtravle_ig_test_caltop") problems.push(`價格日曆最上面那幾組的 trip_sub1 應為 caltop：${ct}`);
     if (lastSub2) problems.push(`不是從卡片打開的價格日曆不該帶 trip_sub2：${lastSub2}`);
     // 機票卡和日期選項：廉航寫「託運另購」
     if (!(await page.$$eval("#flightList .card .bag-mini.lcc", els => els.some(e => e.textContent.includes("託運另購"))))) problems.push("廉航機票卡沒有寫「託運另購」");
@@ -1191,6 +1264,8 @@ try {
     const { spawnSync } = await import("node:child_process");
     const chk = spawnSync(process.execPath, [path.join(DIR, "build-routes.mjs"), "--check"], { encoding: "utf8" });
     if (chk.status !== 0) problems.push((chk.stdout || chk.stderr || "航線頁檢查失敗").trim());
+    const evc = spawnSync(process.execPath, [path.join(DIR, "check-events.mjs")], { encoding: "utf8" });
+    if (evc.status !== 0) problems.push((evc.stdout || evc.stderr || "events.json 檢查失敗").trim());
     const { ROUTES } = await import("./build-routes.mjs");
     const sm = fs.readFileSync(path.join(DIR, "sitemap.xml"), "utf8");
     for (const r of ROUTES) if (!sm.includes(`/deals/r/${r.slug}/</loc>`)) problems.push(`sitemap.xml 沒有 r/${r.slug}/`);

@@ -545,9 +545,9 @@ try {
             if (Math.abs(Math.round(R(d).left) - wds[want]) > 1) { out.push(`日曆 ${m}/${i + 1} 不在星期${"日一二三四五六"[want]}那一欄`); break; }
           }
         }
-        for (const el of document.querySelectorAll(".day .p, .day .n, .opt .d1, .opt .pp strong, .info dt, .info dd, .sh-head .city, .fest-list li")) {
+        for (const el of document.querySelectorAll(".day .p, .day .n, .opt .d1, .opt .pp strong, .info dt, .info dd, .sh-head .city, .fest-list li, .t3-d b, .t3-p strong, .t3-tag, .sh-applied span, .sh-applied button")) {
           if (el.scrollWidth > el.clientWidth + 1) out.push(`面板文字被截斷：「${el.textContent.trim().slice(0, 16)}」`);
-          const p = el.closest(".day,.opt,.info,.sh-head,.cal"); if (p) { const a = R(el), b = R(p); if (a.right > b.right + 1 || a.left < b.left - 1) out.push(`面板文字超出外框：「${el.textContent.trim().slice(0, 16)}」`); }
+          const p = el.closest(".day,.opt,.info,.sh-head,.cal,.t3-row,.sh-applied"); if (p) { const a = R(el), b = R(p); if (a.right > b.right + 1 || a.left < b.left - 1) out.push(`面板文字超出外框：「${el.textContent.trim().slice(0, 16)}」`); }
         }
         // 小登機證：代碼、飛機、價格不互相重疊
         const tk = document.querySelector("#sheet .ticket");
