@@ -21,6 +21,19 @@ const row = (o, d, oa, da, dep, ret, price, tr = 0, rtr = 0, airline = "IT") => 
   departure_at: dep + "T08:00:00+08:00", return_at: ret ? ret + "T18:00:00+09:00" : undefined,
   transfers: tr, return_transfers: ret ? rtr : undefined, link: "/search/TPE0101TYO1", airline,
 });
+// 當地活動：測試用固定的一份（日期跟著今天算）。正式的 events.json 每週會自動更新，不拿來測，另外用 check-events.mjs 檢查格式
+const TY = Number(day(0).slice(0, 4)), FEB = day(0).slice(5) < "02-01" ? TY : TY + 1; // 下一個 2 月
+const SRC = "https://example.com/event";
+const EVENTS_FIX = { updated_at: day(0), events: [
+  { c: "SPK", s: `${FEB}-02-04`, e: `${FEB}-02-11`, n: "札幌雪祭", k: "snow", ok: true, src: SRC },
+  { c: "SPK", s: `${FEB}-02-06`, e: `${FEB}-02-13`, n: "小樽雪燈之路", k: "snow", ok: true, src: SRC },
+  { c: "SPK", s: `${FEB - 1}-11-20`, e: `${FEB}-03-14`, n: "札幌白色燈樹節", k: "light", ok: true, src: SRC },
+  { c: ["OSA", "UKB"], s: `${FEB}-01-29`, e: `${FEB}-02-07`, n: "神戶光之祭（Luminarie）", k: "light", ok: true, src: SRC },
+  { c: "TYO", s: `${FEB}-01-10`, e: `${FEB}-01-24`, n: "大相撲一月場所（兩國國技館）", k: "fest", ok: true, src: SRC },
+  { c: "JP", s: `${FEB}-01-01`, e: `${FEB}-01-03`, n: "日本新年（初詣）", k: "light", ok: true, src: SRC },
+  { c: "HKG", s: `${TY}-12-31`, e: `${TY}-12-31`, n: "維港跨年煙火", k: "fire", ok: true, src: SRC },
+  { c: "OSA", s: day(20), e: day(24), n: "測試活動・大阪", k: "fest", ok: false, src: SRC },
+] };
 const MOCK = {
   updated_at: new Date().toISOString(),
   rows: [
@@ -132,8 +145,9 @@ const browser = await chromium.launch();
 // 一進來會自動打開「航線」設定（每次打開網站一次）；一般測試先跳過，下面另外測自動打開
 const SKIP_AUTOSET = () => { try { sessionStorage.setItem("howtravle_autoset_v1", "1"); } catch(e) {} };
 { const np = browser.newPage.bind(browser), nc = browser.newContext.bind(browser);
-  browser.newPage = async (o = {}) => { const { autoset, ...rest } = o; const p = await np({ reducedMotion: "reduce", ...rest }); if (!autoset) await p.addInitScript(SKIP_AUTOSET); return p; };
-  browser.newContext = async (o = {}) => { const { autoset, ...rest } = o; const c = await nc({ reducedMotion: "reduce", ...rest }); if (!autoset) await c.addInitScript(SKIP_AUTOSET); return c; }; }
+  const evRoute = (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify(EVENTS_FIX) });
+  browser.newPage = async (o = {}) => { const { autoset, ...rest } = o; const p = await np({ reducedMotion: "reduce", ...rest }); if (!autoset) await p.addInitScript(SKIP_AUTOSET); await p.route("**/events.json", evRoute); return p; };
+  browser.newContext = async (o = {}) => { const { autoset, ...rest } = o; const c = await nc({ reducedMotion: "reduce", ...rest }); if (!autoset) await c.addInitScript(SKIP_AUTOSET); await c.route("**/events.json", evRoute); return c; }; }
 try {
   for (const src of [null, "ig_day9"]) {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
@@ -594,9 +608,9 @@ try {
     const fb = await page.evaluate(() => { const saved = EVENTS; EVENTS = null; try { return [festivalsOf("NRT", "2026-10").some(f => f.name.includes("鴻巢")), festivalsOf("TYO", "2026-11").length]; } finally { EVENTS = saved; } });
     if (!fb[0] || fb[1]) problems.push(`沒有 events.json 時，固定規則的節慶不對：${fb}`);
     // events.json：城市（機場代碼也行）、整個國家、一個活動給好幾個城市、跨天的活動
-    await page.waitForFunction(() => EVENTS && EVENTS.length > 50, null, { timeout: 5000 }).catch(() => problems.push("沒有讀到 events.json 的當地活動"));
-    const ev = await page.evaluate(() => ({ spk: festivalsOf("CTS", "2027-02").map(f => f.name), kix: festivalsOf("KIX", "2027-01").map(f => f.name), tyo: festivalsOf("TYO", "2027-01").map(f => f.name),
-      mid: eventsBetween("SPK", "2027-02-08", "2027-02-09").map(f => f.name), long: festivalsOf("SPK", "2027-01").map(f => f.name), label: eventDateLabel({ date: "2027-02-04", end: "2027-02-11" }) }));
+    await page.waitForFunction((n) => EVENTS && EVENTS.length === n, EVENTS_FIX.events.length, { timeout: 5000 }).catch(() => problems.push("沒有讀到 events.json 的當地活動"));
+    const ev = await page.evaluate((F) => ({ spk: festivalsOf("CTS", `${F}-02`).map(f => f.name), kix: festivalsOf("KIX", `${F}-01`).map(f => f.name), tyo: festivalsOf("TYO", `${F}-01`).map(f => f.name),
+      mid: eventsBetween("SPK", `${F}-02-08`, `${F}-02-09`).map(f => f.name), long: festivalsOf("SPK", `${F}-01`).map(f => f.name), label: eventDateLabel({ date: `${F}-02-04`, end: `${F}-02-11` }) }), FEB);
     if (!ev.spk.includes("札幌雪祭") || !ev.spk.includes("小樽雪燈之路")) problems.push(`札幌 2 月沒有雪祭、小樽雪燈之路：${ev.spk}`);
     if (!ev.kix.some(n => n.includes("神戶光之祭"))) problems.push(`大阪 1 月沒有神戶光之祭（一個活動給好幾個城市）：${ev.kix}`);
     if (!ev.tyo.some(n => n.includes("大相撲")) || !ev.tyo.some(n => n.includes("日本新年"))) problems.push(`東京 1 月應該有大相撲和整個日本的新年：${ev.tyo}`);
@@ -604,11 +618,11 @@ try {
     if (!ev.long.includes("札幌白色燈樹節")) problems.push(`跨好幾個月的燈飾，中間的月份也要列出來：${ev.long}`);
     if (ev.label !== "2/4–2/11") problems.push(`活動日期的寫法不對：${ev.label}`);
     // 札幌 2 月有票：日曆列出「2/4–2/11 札幌雪祭」，雪祭那幾天底下有淡淡的紅線
-    await page.evaluate(() => { addRows([{ origin: "TPE", destination: "CTS", origin_airport: "TPE", destination_airport: "CTS", price: 9876, airline: "IT",
-      departure_at: "2027-02-05T08:00:00+08:00", return_at: "2027-02-09T18:00:00+09:00", transfers: 0, return_transfers: 0 }]); openRoute("TPE", "SPK"); });
+    await page.evaluate((F) => { addRows([{ origin: "TPE", destination: "CTS", origin_airport: "TPE", destination_airport: "CTS", price: 9876, airline: "IT",
+      departure_at: `${F}-02-05T08:00:00+08:00`, return_at: `${F}-02-09T18:00:00+09:00`, transfers: 0, return_transfers: 0 }]); openRoute("TPE", "SPK"); }, FEB);
     await page.waitForSelector("#sheet .cal");
-    const sp = await page.evaluate(() => { const cal = [...document.querySelectorAll("#sheet .cal")].find(c => c.querySelector("h4").textContent.includes("2027 年 2 月"));
-      return cal ? { list: cal.querySelector(".fest-list")?.textContent || "", on: cal.querySelectorAll(".day.fest-on").length, first: !!cal.querySelector('.day.fest[aria-label*="2月4日"] .fz, .day.fest[data-day="2027-02-04"] .fz') } : null; });
+    const sp = await page.evaluate((F) => { const cal = [...document.querySelectorAll("#sheet .cal")].find(c => c.querySelector("h4").textContent.includes(`${F} 年 2 月`));
+      return cal ? { list: cal.querySelector(".fest-list")?.textContent || "", on: cal.querySelectorAll(".day.fest-on").length, first: !!cal.querySelector(`.day.fest[aria-label*="2月4日"] .fz, .day.fest[data-day="${F}-02-04"] .fz`) } : null; }, FEB);
     if (!sp || !sp.list.includes("2/4–2/11") || !sp.list.includes("札幌雪祭") || sp.on < 5 || !sp.first) problems.push(`札幌 2 月日曆沒有畫出雪祭（跨天）：${JSON.stringify(sp)}`);
     await page.keyboard.press("Escape"); await page.waitForTimeout(300);
     // 12/31 出發的香港：日曆那天畫小花火、下面列出「維港跨年煙火」
@@ -1191,6 +1205,8 @@ try {
     const { spawnSync } = await import("node:child_process");
     const chk = spawnSync(process.execPath, [path.join(DIR, "build-routes.mjs"), "--check"], { encoding: "utf8" });
     if (chk.status !== 0) problems.push((chk.stdout || chk.stderr || "航線頁檢查失敗").trim());
+    const evc = spawnSync(process.execPath, [path.join(DIR, "check-events.mjs")], { encoding: "utf8" });
+    if (evc.status !== 0) problems.push((evc.stdout || evc.stderr || "events.json 檢查失敗").trim());
     const { ROUTES } = await import("./build-routes.mjs");
     const sm = fs.readFileSync(path.join(DIR, "sitemap.xml"), "utf8");
     for (const r of ROUTES) if (!sm.includes(`/deals/r/${r.slug}/</loc>`)) problems.push(`sitemap.xml 沒有 r/${r.slug}/`);
