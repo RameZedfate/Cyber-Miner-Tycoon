@@ -424,6 +424,7 @@
   .seo-t th{font-size:12.5px;color:var(--muted)}
   .seo-t small{margin-left:6px;font-size:11.5px;color:var(--muted)}
   .seo-open{margin-top:12px;border:0;width:100%}
+  .seo-ev b{color:var(--red);font-variant-numeric:tabular-nums}
   .seo-open .ic{width:18px;height:18px}
   .cost-note .ic{flex:0 0 auto;width:14px;height:14px}
   /* 託運行李：另購＝灰、已含＝綠 */
@@ -446,6 +447,9 @@
   .sh-h small{font-size:12.5px;font-weight:600;color:var(--muted)}
   /* 節慶日：日曆格子角落一個手繪小圖，月份旁邊畫幾朵花火 */
   .day.fest{position:relative;box-shadow:inset 0 0 0 1.5px rgba(225,29,72,.45)}
+  /* 活動的其他天：底下一條淡淡的紅線（看得出活動有幾天） */
+  .day.fest-on{position:relative}
+  .day.fest-on::before{content:"";position:absolute;left:22%;right:22%;bottom:3px;height:2px;border-radius:2px;background:rgba(225,29,72,.42)}
   .day .fz{position:absolute;right:1px;top:1px;width:15px;height:15px;pointer-events:none}
   .cal h4{position:relative}
   .cal-deco{position:absolute;right:0;top:-12px;height:36px;width:110px;pointer-events:none}
@@ -456,9 +460,11 @@
   .anim .cal-deco svg{animation:pop .6s cubic-bezier(.2,1.5,.4,1) both}
   .anim .cal-deco .cd2{animation-delay:.12s} .anim .cal-deco .cd3{animation-delay:.24s}
   .fest-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
-  .fest-list li{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:var(--ink)}
+  .fest-list li{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.45}
+  .fest-list li > span{flex:1 1 auto;min-width:0}
+  .fest-list small{display:inline-block;margin-left:6px}
   .fest-list .fl{width:22px;height:22px;flex:0 0 auto}
-  .fest-list b{font-variant-numeric:tabular-nums;color:var(--red)}
+  .fest-list b{flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--red)}
   .fest-list small{font-size:11.5px;font-weight:600;color:var(--muted)}
   .legend .lg{width:16px;height:16px;vertical-align:-3px;margin-right:2px}
   /* 花火 */
@@ -597,6 +603,62 @@
   .card.pick .ph{box-shadow:0 0 0 3px var(--yellow)}
   .card.best .ph{box-shadow:0 0 0 2px var(--yellow),var(--shadow)}
 
+  /* ---------- 機票卡：IG 貼文 ---------- */
+  .card.ig{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:0 1px 3px rgba(17,24,39,.06),0 8px 24px rgba(17,24,39,.06)}
+  .card.ig.best{box-shadow:0 0 0 2px var(--yellow),0 8px 24px rgba(17,24,39,.08)}
+  .card.ig.pick{box-shadow:0 0 0 3px var(--yellow)}
+  .card.ig .ph, .card.ig.best .ph, .card.ig.pick .ph{border-radius:0;box-shadow:none}
+  .ig-head{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;cursor:pointer}
+  .ig-head .logo{max-width:76px;height:26px}
+  .ig-head .logo img{height:26px;max-width:76px}
+  .ig-head .logo .code{height:26px;min-width:38px;font-size:12px}
+  .ig-who{display:flex;align-items:baseline;gap:6px;min-width:0;white-space:nowrap}
+  .ig-name{font-weight:800;font-size:14.5px;color:var(--ink)}
+  .ig-who .ig-name{overflow:hidden;text-overflow:ellipsis}
+  .ig-sub{flex:0 0 auto;font-size:13px;color:var(--muted)}
+  .ig-sub::before{content:"•";margin-right:6px}
+  .card.ig .ig-ph{aspect-ratio:1/1;cursor:pointer}
+  .ig-ph:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+  .ig-track{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+  .ig-track::-webkit-scrollbar{display:none}
+  .card .ig-sl.ph{flex:0 0 100%;height:100%;aspect-ratio:auto;scroll-snap-align:center;scroll-snap-stop:always}
+  .ig-tag{position:absolute;left:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:4px;max-width:calc(100% - 20px);height:26px;padding:0 10px 0 8px;border-radius:999px;
+    background:rgba(17,24,39,.62);color:#fff;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+  .ig-tag .ic{width:13px;height:13px;flex:0 0 auto}
+  .ig-cnt{position:absolute;top:12px;right:12px;z-index:3;height:24px;padding:0 9px;border-radius:999px;background:rgba(17,24,39,.66);color:#fff;font-size:12px;font-weight:700;
+    display:flex;align-items:center;font-variant-numeric:tabular-nums;pointer-events:none}
+  .ig-nav{position:absolute;top:50%;z-index:3;width:30px;height:30px;margin-top:-15px;border-radius:999px;border:0;padding:0;background:rgba(255,255,255,.92);color:var(--ink);
+    display:none;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}
+  .ig-nav svg{width:15px;height:15px}
+  .ig-nav.prev{left:10px} .ig-nav.next{right:10px}
+  @media (hover:hover){ .ig-ph:hover .ig-nav{display:flex} .ig-ph[data-i="0"] .ig-nav.prev{display:none} }
+  .ig-dots{display:flex;justify-content:center;gap:4px;height:6px;margin-top:9px}
+  .ig-dots i{width:6px;height:6px;border-radius:50%;background:#C9CED8;transition:background .2s ease, transform .2s ease}
+  .ig-dots i.on{background:#3897F0;transform:scale(1.1)}
+  .ig-acts{display:flex;align-items:center;gap:2px;padding:2px 8px 0}
+  .card.ig .ig-acts .fav-btn{position:relative;top:auto;right:auto;width:42px;height:42px;background:none;box-shadow:none;color:var(--ink)}
+  .card.ig .ig-acts .fav-btn .ic{width:25px;height:25px}
+  .card.ig .ig-acts .fav-btn[aria-pressed="true"]{color:var(--red)}
+  .ig-act{position:relative;width:42px;height:42px;border:0;padding:0;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .ig-act .ic{width:24px;height:24px}
+  .ig-price{margin-left:auto;padding-right:6px}
+  .ig-likes{display:flex;align-items:center;gap:8px;min-width:0;min-height:24px;padding:0 14px;font-size:13px;color:var(--ink-2);font-weight:600}
+  .ig-likes .dm{white-space:nowrap}
+  .ig-likes .more-d{margin-left:auto}
+  .ig-cap{display:flex;flex-direction:column;gap:3px;padding:7px 14px 12px;font-size:14px;line-height:1.55;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+  .ig-cap p{margin:0}
+  .ig-cap .cty{font-weight:800}
+  .ig-cap .flag{font-size:16px}
+  .ig-cap .ig-p{color:var(--red);font-weight:900}
+  .card.deal .ig-cap .ig-p{color:var(--green)}
+  .ig-cap .ig-date{font-weight:700;color:var(--ink-2)}
+  .ig-cap .ig-ev{font-weight:800}
+  .ig-cap small{font-size:11.5px;color:var(--muted)}
+  .ig-link{position:relative;color:#00376B;font-weight:700;text-decoration:none;word-break:break-all}
+  .ig-link:hover{text-decoration:underline}
+  .card.ig .alt{margin:0;padding:0 14px 12px}
+  .card.ig .memo{color:var(--ink-2)}
+
   /* ---------- 酒店城市卡（同一套卡片） ---------- */
   .grid-sm{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
   @media (min-width:760px){ .grid-sm{grid-template-columns:repeat(3,minmax(0,1fr))} }
@@ -691,11 +753,13 @@
   /* ---------- 彈出面板（價格日曆／幫我選） ---------- */
   .sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
   .sheet-bg{position:absolute;inset:0;background:rgba(10,15,25,.5);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
-  .sheet-panel{position:relative;width:100%;max-width:640px;max-height:90vh;overflow:auto;background:var(--bg);
+  /* 高度用 .sheet（固定在畫面上、跟著 Safari 網址列伸縮）的 100% 算，不用 vh：iPhone Safari 的 vh 是「網址列收起來」的高度，
+     網址列出現時面板會比畫面高，頂端和 ✕ 就跑到網址列後面點不到 */
+  .sheet-panel{position:relative;width:100%;max-width:640px;max-height:90vh;max-height:min(90vh, calc(100% - 14px - env(safe-area-inset-top, 0px)));overflow:auto;overscroll-behavior:contain;background:var(--bg);
     border-radius:22px 22px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.25);animation:up .3s cubic-bezier(.2,.8,.2,1)}
-  @media (min-width:760px){ .sheet{align-items:center} .sheet-panel{border-radius:22px;max-height:86vh} }
+  @media (min-width:760px){ .sheet{align-items:center} .sheet-panel{border-radius:22px;max-height:86vh;max-height:min(86vh, calc(100% - 40px))} }
   @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
-  .sheet-x{position:absolute;top:10px;right:10px;z-index:3;width:36px;height:36px;border-radius:999px;border:0;
+  .sheet-x{position:absolute;top:10px;right:10px;z-index:3;width:40px;height:40px;border-radius:999px;border:0;
     background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.15)}
   .sheet-x .ic{width:18px;height:18px}
   body.lock{overflow:hidden}
@@ -1155,6 +1219,13 @@
     <!-- 選機票：每排左邊一個粗體問題；一條克萊茵藍的線連起選到的（可複選，會分岔） -->
     <div class="tree">
       <svg class="t-path" aria-hidden="true"></svg>
+      <div class="trow t-trip t-air"><span class="t-lab" aria-hidden="true"></span><div class="t-opts">
+        <div class="seg" id="airType" role="group" aria-label="廉價航空、全部或傳統航空">
+          <button aria-pressed="false" data-v="lcc">廉價航空</button>
+          <button aria-pressed="true" data-v="all">全部</button>
+          <button aria-pressed="false" data-v="fsc">傳統航空</button>
+        </div>
+      </div><span class="t-sp"></span></div>
       <div class="trow t-trip"><span class="t-lab" aria-hidden="true"></span><div class="t-opts">
         <div class="seg" id="tripType" role="group" aria-label="來回或單程">
           <button aria-pressed="true" data-v="rt">來回</button>
@@ -1217,6 +1288,7 @@ const CONFIG = {
   poolEnough: 300,
   picksUrl: "picks.json",   // Adam 今日精選（HOWTRAVLE 每日 Top 2）
   hotelsUrl: "hotels.json", // 精選酒店
+  eventsUrl: "events.json", // 當地活動（價格日曆、IG 機票卡「這期間還可以去」）；每天可以只改這個檔
   monthsAhead: 4,
   // 一次顯示幾張機票卡（手機少一點，不用一直滑）
   pageSize: () => innerWidth < 640 ? 6 : innerWidth < 1000 ? 8 : 9,
@@ -1311,8 +1383,49 @@ const LANDMARKS = {
   HGH:["West Lake","西湖"], NKG:["Sun Yat-sen Mausoleum","中山陵"], TAO:["Zhanqiao","棧橋"], WUH:["Yellow Crane Tower","黃鶴樓"],
   XIY:["Terracotta Army","兵馬俑"], KMG:["Stone Forest","石林"], DLC:["Xinghai Square","星海廣場"],
   FOC:["Three Lanes and Seven Alleys","三坊七巷"], TSN:["Tianjin Eye","天津之眼"], CSX:["Orange Isle","橘子洲"],
-  SYX:["Yalong Bay","亞龍灣"], CGO:["Shaolin Monastery","少林寺"], SHE:["Mukden Palace","瀋陽故宮"], NGB:["Tianyi Pavilion","天一閣"],
+  SYX:["Yalong Bay","亞龍灣"], CGO:["Shaolin Monastery","少林寺"], SHE:["Mukden Palace","瀋陽故宮"], NGB:["Tianyi Square","天一廣場"],
 };
+// IG 機票卡左右滑的照片：每個城市最熱門的地方（英文維基條目或 "File:檔名"、中文名稱），最多 5 張。
+// 抓不到照片的那張會自動拿掉；沒寫的城市就只放上面 LANDMARKS 那一張
+const CITY_SPOTS = {
+  TYO:[["Shibuya Crossing","澀谷十字路口"],["Sensō-ji","淺草寺"],["Tokyo Skytree","晴空塔"],["Tokyo Tower","東京鐵塔"],["Mount Fuji","富士山"]],
+  OSA:[["Dōtonbori","道頓堀・固力果跑跑人"],["Shinsaibashi","心齋橋"],["Osaka Castle","大阪城"],["Fushimi Inari-taisha","京都伏見稻荷"],["Kinkaku-ji","京都金閣寺"]],
+  NGO:[["Nagoya Castle","名古屋城"],["Atsuta Shrine","熱田神宮"],["Oasis 21","綠洲21"],["Inuyama Castle","犬山城"],["Shirakawa-gō","白川鄉合掌村"]],
+  SPK:[["Sapporo Snow Festival","札幌雪祭"],["Odori Park","大通公園"],["Otaru Canal","小樽運河"],["Susukino","薄野"],["Furano, Hokkaido","富良野"]],
+  FUK:[["Fukuoka Tower","福岡塔"],["Dazaifu Tenman-gū","太宰府天滿宮"],["Nakasu","中洲屋台"],["Ōhori Park","大濠公園"],["Canal City Hakata","博多運河城"]],
+  OKA:[["File:Furuzamami beach Okinawa Zamami.jpg","古座間味海灘"],["Okinawa Churaumi Aquarium","美麗海水族館"],["Shuri Castle","首里城"],["Kōri Island","古宇利島"],["Kokusai Street","國際通"]],
+  NGS:[["Glover Garden","哥拉巴園"],["Hashima Island","軍艦島"],["Ōura Church","大浦天主堂"],["Nagasaki Peace Park","和平公園"],["Mount Inasa","稻佐山夜景"]],
+  HIJ:[["Itsukushima Shrine","嚴島神社"],["Hiroshima Peace Memorial","原爆圓頂館"],["Hiroshima Castle","廣島城"],["Shukkei-en","縮景園"]],
+  KMJ:[["Kumamoto Castle","熊本城"],["Mount Aso","阿蘇火山"],["Suizen-ji Jōju-en","水前寺公園"],["Kurokawa Onsen","黑川溫泉"]],
+  KOJ:[["Sakurajima","櫻島"],["Sengan-en","仙巖園"],["Yakushima","屋久島"],["Ibusuki, Kagoshima","指宿砂浴"]],
+  UKB:[["Kobe Port Tower","神戶港塔"],["Mount Rokkō","六甲山夜景"],["Akashi Kaikyō Bridge","明石海峽大橋"],["Himeji Castle","姬路城"]],
+  HKD:[["Goryōkaku","五稜郭"],["Mount Hakodate","函館山夜景"],["Hakodate Morning Market","函館朝市"]],
+  SDJ:[["Matsushima","松島"],["Zuihōden","瑞鳳殿"],["Risshaku-ji","山寺"]],
+  KMQ:[["Kenroku-en","兼六園"],["Higashi Chaya District","東茶屋街"],["Shirakawa-gō","白川鄉合掌村"]],
+  AOJ:[["Hirosaki Castle","弘前城"],["Oirase Gorge","奧入瀨溪流"],["Aomori Nebuta Matsuri","青森睡魔祭"]],
+  ISG:[["Kabira Bay","川平灣"],["Taketomi Island","竹富島"],["Iriomote Island","西表島"]],
+  AKJ:[["Asahiyama Zoo","旭山動物園"],["Furano, Hokkaido","富良野"],["Biei, Hokkaido","美瑛"]],
+  SEL:[["Gyeongbokgung","景福宮"],["Bukchon Hanok Village","北村韓屋村"],["N Seoul Tower","南山首爾塔"],["Myeong-dong","明洞"],["Lotte World Tower","樂天世界塔"]],
+  PUS:[["Gwangan Bridge","廣安大橋"],["Gamcheon Culture Village","甘川洞文化村"],["Haeundae Beach","海雲台"],["Haedong Yonggungsa","海東龍宮寺"],["Jagalchi Market","札嘎其市場"]],
+  CJU:[["Seongsan Ilchulbong","城山日出峰"],["Hallasan","漢拿山"],["Manjanggul","萬丈窟"],["Cheonjiyeon Falls","天地淵瀑布"],["Udo (island)","牛島"]],
+  BKK:[["Wat Arun","鄭王廟"],["Grand Palace","大皇宮"],["Wat Pho","臥佛寺"],["Chatuchak Weekend Market","恰圖恰市集"],["Khaosan Road","考山路"]],
+  CNX:[["Wat Phra That Doi Suthep","雙龍寺"],["Wat Chedi Luang","契迪龍寺"],["Tha Phae Gate","塔佩門"],["Doi Inthanon","茵他儂山"],["Wat Rong Khun","清萊白廟"]],
+  HKT:[["Phang Nga Bay","攀牙灣"],["Phi Phi Islands","皮皮島"],["Patong Beach","芭東海灘"]],
+  SGN:[["Saigon Notre-Dame Basilica","西貢紅教堂"],["Saigon Central Post Office","中央郵局"],["Bến Thành Market","濱城市場"],["Independence Palace","獨立宮"],["Bitexco Financial Tower","金融塔"]],
+  HAN:[["Hoàn Kiếm Lake","還劍湖"],["Temple of Literature, Hanoi","文廟"],["Hạ Long Bay","下龍灣"],["One Pillar Pagoda","獨柱寺"],["Hanoi Old Quarter","河內老城區"]],
+  DAD:[["Golden Bridge (Vietnam)","巴拿山黃金橋"],["Hội An","會安古鎮"],["Dragon Bridge (Da Nang)","龍橋"],["Marble Mountains (Vietnam)","五行山"],["Bà Nà Hills","巴拿山"]],
+  CXR:[["Nha Trang","芽莊海灘"],["Po Nagar","婆那加占婆塔"]],
+  HKG:[["File:13-08-09-peak-by-RalfR-04.jpg","維多利亞港"],["Tian Tan Buddha","天壇大佛"],["Hong Kong Disneyland","香港迪士尼"],["Star Ferry","天星小輪"],["Victoria Peak","太平山頂"]],
+  SHA:[["File:2014.11.15.190758 View Night Pudong Bund Shanghai.jpg","外灘夜景"],["Yu Garden","豫園"],["Oriental Pearl Tower","東方明珠"],["Shanghai Disney Resort","上海迪士尼"],["Zhujiajiao","朱家角水鄉"]],
+  BJS:[["Temple of Heaven","天壇"],["Forbidden City","故宮"],["Great Wall of China","萬里長城"],["Summer Palace","頤和園"],["Tiananmen Square","天安門"]],
+  CAN:[["Canton Tower","廣州塔"],["Shamian Island","沙面"],["Chen Clan Ancestral Hall","陳家祠"]],
+  CTU:[["Chengdu Research Base of Giant Panda Breeding","熊貓基地"],["Jinli","錦里"],["Wuhou Shrine (Chengdu)","武侯祠"],["Leshan Giant Buddha","樂山大佛"]],
+  XMN:[["Gulangyu","鼓浪嶼"],["Nanputuo Temple","南普陀寺"],["Xiamen University","廈門大學"]],
+  HGH:[["West Lake","西湖"],["Lingyin Temple","靈隱寺"],["Leifeng Pagoda","雷峰塔"]],
+  XIY:[["Terracotta Army","兵馬俑"],["Giant Wild Goose Pagoda","大雁塔"],["Fortifications of Xi'an","西安城牆"]],
+  NGB:[["Tianyi Square","天一廣場"],["Tianyi Pavilion","天一閣"],["Dongqian Lake","東錢湖"]],
+};
+function spotsOf(code){ const c = canon(code), sp = CITY_SPOTS[c]; if (sp && sp.length) return sp.slice(0, 5); const lm = landmarkOf(c); return lm ? [lm] : []; }
 // 「依地區探索」磚塊的代表照
 const COUNTRY_PHOTO = {
   JP:["Mount Fuji","富士山"], KR:["Bukchon Hanok Village","北村韓屋村"], TH:["Grand Palace","大皇宮"],
@@ -1362,6 +1475,7 @@ function placementOf(a){
     if (a.closest(".vs")) return "calvs";
     return "sheet";
   }
+  if (a.closest(".ig-cap")) return a.closest("#picks") ? "pickpost" : "post";
   if (a.closest("#picks")) return "pick";
   if (a.closest("#favList")) return "fav";
   if (a.closest("#flightList")) return a.closest(".empty") ? "empty" : "card";
@@ -1577,6 +1691,8 @@ function photoHTML(wiki, country, label, size, eager, inline){
 function queueImages(){ revealify(); clearTimeout(imgTimer); imgTimer = setTimeout(loadImages, 30); }
 // 真的抓不到：有備用條目就改抓備用，否則顯示漸層底
 function giveUp(im){
+  const sl = im.closest && im.closest(".ig-sl");
+  if (sl && sl.parentElement && sl.parentElement.children.length > 1 && !(im.dataset.fb && !im.dataset.wiki)){ igRemoveSlide(sl); return; }
   if (im.dataset.fb && !im.dataset.wiki){
     const fb = im.dataset.fb, n = im.cloneNode(false);
     n.removeAttribute("data-file"); n.removeAttribute("data-done"); n.removeAttribute("data-retry"); n.removeAttribute("src");
@@ -1586,7 +1702,7 @@ function giveUp(im){
 }
 function applyImg(im, src){
   im.dataset.done = "1";
-  if (!src) return;
+  if (!src){ giveUp(im); return; } // 維基百科沒有照片：IG 卡片拿掉那一張，其他地方顯示國家漸層＋地標名（不要一直停在灰色微光）
   im.addEventListener("load", () => { im.classList.add("ok"); loadedImg.add(src); }, { once: true });
   // 載入失敗：1.5 秒後再試一次（維基百科偶爾太忙會拒絕），還是不行就顯示漸層底
   im.addEventListener("error", () => {
@@ -1694,7 +1810,8 @@ const state = {
 };
 // 額外條件（可複選）。「僅看廉航」「僅看傳統」只選一個時才篩航空公司，兩個都選＝全部
 const CONDS = [
-  { v:"direct", t:"直飛" }, { v:"lcc", t:"僅看廉航" }, { v:"fsc", t:"僅看傳統" }, { v:"weekend", t:"週末" }, { v:"five", t:"五天前後", rt:true },
+  { v:"direct", t:"直飛" }, { v:"weekend", t:"週末" }, { v:"five", t:"五天前後", rt:true },
+  // 廉價航空／傳統航空 改到最上面那排（#airType），還是記在 state.conds 的 lcc／fsc
 ];
 // 航空公司條件決定「模式」：只看傳統＝fsc、只看廉航＝lcc、其他＝all（價格日曆、大圖、分享連結都跟著）
 // 可複選的條件：沒選＝全部
@@ -1811,10 +1928,39 @@ function cheapestPerCity(list){
 /* ====================================================================
    ⑥ 機票卡片
    ==================================================================== */
+// IG 文案的開頭：看航空公司換說法（同一張票每次都一樣，不會一直跳）
+const HOOKS_AIR = {
+  IT:["虎航你真的夠意思！","虎航這價格是在佛心嗎？"], MM:["樂桃這價格也太甜了吧！","樂桃又來亂價了！"], GK:["捷星這價格先衝再說！"], "3K":["捷星這價格先衝再說！"],
+  TR:["酷航這波直接殺瘋！"], ZG:["ZIPAIR 這價格太扯了！"], "7C":["濟州航空這價格我先衝了！"], LJ:["真航空這價格是真的嗎！"], BX:["釜山航空太可以了吧！"],
+  TW:["德威這價格也太佛了吧！"], ZE:["易斯達這價格太殺了！"], RS:["首爾航空這價格太可以！"], UO:["香港快運你很可以！"], HB:["大灣區航空這價格太香了！"],
+  VJ:["越捷這價格我不行了！"], VZ:["泰越捷這價格太殺！"], FD:["亞航又來搞事了！"], AK:["亞航又來搞事了！"], "9C":["春秋航空這價格太狂！"], "5J":["宿霧太平洋這價格太狂！"],
+  BR:["長榮你這樣怎麼讓其他廉航活！"], CI:["華航你這樣廉航怎麼活！"], JX:["星宇這價格也太敢開！"], CX:["國泰這波必須衝！"], KE:["大韓航空也來搶廉航生意？"],
+  OZ:["韓亞這價格太佛了！"], JL:["日航這價格太佛心了吧！"], NH:["全日空這價格是認真的嗎？"], TG:["泰航這價格太殺了吧！"], VN:["越南航空這價格太香了！"],
+  B7:["立榮這價格太可以了！"], AE:["華信這價格太可以了！"], HX:["香港航空這價格衝了！"], MU:["東航這價格太殺！"], CA:["國航這價格太殺！"], CZ:["南航這價格太殺！"], MF:["廈航這價格太殺！"],
+};
+const HOOKS = ["太殺了吧！", "這價格先搶再說！", "錢包準備好了嗎？", "老闆我要請假！", "不衝對不起自己！", "這價格可以說走就走了吧！", "這張不訂會後悔！"];
+function hookOf(f, save){
+  const h = [...(f.o + f.d + f.dep + (f.ret || ""))].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  if (save >= 25 && h % 3 === 0) return `比平常便宜 ${Math.min(save, 60)}%，太殺了吧！`;
+  const own = HOOKS_AIR[f.airline];
+  if (own && h % 4 !== 3) return own[h % own.length];
+  return HOOKS[h % HOOKS.length];
+}
+// 「這期間還可以去」：先找這幾天的當地活動，沒有就用當季特色，再沒有就寫這個城市好玩的
+const SEASON_EMOJI = { flower: "🌸", leaf: "🍁", snow: "❄️", sun: "☀️", wave: "🌊", spark: "✨" };
+function duringOf(f){
+  const ev = eventsBetween(f.d, f.dep, f.ret || addDays(f.dep, 3))[0];
+  if (ev) return { t: ev.name, e: EVENT_EMOJI[ev.kind] || "🎉", ev };
+  const se = seasonOf(f.d, Number(f.dep.slice(5, 7)));
+  if (se) return { t: se.t, e: SEASON_EMOJI[se.ic] || "✨" };
+  const v = CITY_VIBE[canon(f.d)];
+  return v ? { t: v, e: "📍" } : null;
+}
+// 機票卡：像 IG 貼文——上面航空公司（標誌＋名字），照片左右滑 5 張，下面愛心、日曆、分享，再來文案和 Trip.com 傳送門
 function flightCard(f, opt = {}){
   const url = flightUrl(f);
   if (!url) return "";
-  const lm = landmarkOf(f.d);
+  const route = `${esc(f.o)}-${esc(f.d)}`, city = cityName(f.d), spots = spotsOf(f.d), n = spots.length;
   // 照片上最多一個標籤：精選 > 比平常便宜 > 最低價
   const save = opt.pick ? 0 : savingPct(f);
   const badge = opt.pick ? `<span class="badge pick">${icon("star")}Adam 精選</span>`
@@ -1823,28 +1969,61 @@ function flightCard(f, opt = {}){
   const nDates = opt.pick || opt.noMore ? 0 : routeFlights(f.o, f.d).length;
   const days = f.ret ? `${diffDays(f.dep, f.ret) + 1} 天` : "單程";
   const stops = f.direct ? "直飛" : (f.tr > 0 || f.rtr > 0) ? "轉機" : "";
-  // Airbnb 式：照片在上、下面三行字；整張卡片點了先打開這條航線的價格日曆（在日曆裡選日期再去 Trip.com）
+  // 點照片、航空公司、文案：先打開這條航線的價格日曆（日曆裡選日期再去 Trip.com）；文案裡的「機票傳送門」直接去 Trip.com
   const toCal = routeFlights(f.o, f.d).length > 0;
+  const go = toCal ? ` data-route="${route}"` : "";
+  const air = airlineLabel(f.airline), dur = duringOf(f), bag = bagShort(f);
+  const label = `${esc(ORIGIN_NAME[f.o])}飛${esc(city)} ${f.ret ? "來回" : "單程"} ${money(f.price)} 起`;
+  const slides = (n ? spots : [[null, city]]).map(([w, t], i) =>
+    `<div class="ph ig-sl g-${esc(f.country || "")}"${n > 1 ? ` aria-label="第 ${i + 1} 張，共 ${n} 張：${esc(t)}"` : ""}>${photoHTML(w, f.country, t, 960, false)}<span class="ig-tag">${icon("pin")}${esc(t)}</span></div>`).join("");
   return `
-  <article class="card${opt.pick ? " pick" : ""}${opt.rank === 1 ? " best" : ""}${save ? " deal" : ""}">
-    ${toCal ? `<button class="card-link" data-route="${esc(f.o)}-${esc(f.d)}" aria-label="${esc(ORIGIN_NAME[f.o])}飛${esc(cityName(f.d))} ${f.ret ? "來回" : "單程"} ${money(f.price)} 起，看價格日曆"></button>`
-      : `<a class="card-link" href="${esc(url)}" target="_blank" rel="noopener sponsored" aria-label="${esc(ORIGIN_NAME[f.o])}飛${esc(cityName(f.d))} ${f.ret ? "來回" : "單程"} ${money(f.price)} 起，去 Trip.com 訂票"></a>`}
-    <div class="ph g-${esc(f.country || "")}">
-      ${photoHTML(lm && lm[0], f.country, lm ? lm[1] : cityName(f.d), 800, false)}
+  <article class="card ig${opt.pick ? " pick" : ""}${opt.rank === 1 ? " best" : ""}${save ? " deal" : ""}">
+    <header class="ig-head"${go}>${logoHTML(f.airline) || `<span class="logo"><span class="code">${esc(f.airline || "✈")}</span></span>`}<span class="ig-who"><b class="ig-name">${esc(air)}</b><span class="ig-sub">${esc(ORIGIN_NAME[f.o])}出發</span></span></header>
+    <div class="ph ig-ph g-${esc(f.country || "")}"${go}${toCal ? ` role="button" tabindex="0" aria-label="${label}，看價格日曆"` : ""} data-i="0" data-n="${Math.max(n, 1)}">
+      <div class="ig-track">${slides}</div>
       <div class="badges">${badge}</div>
+      ${n > 1 ? `<span class="ig-cnt" aria-hidden="true">1/${n}</span><button class="ig-nav prev" data-ignav="-1" aria-label="上一張照片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ig-nav next" data-ignav="1" aria-label="下一張照片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>` : ""}
     </div>
-    ${opt.pick ? "" : favBtn(f.o, f.d)}
-    <div class="cb">
-      <div class="top-row"><span class="cty">${esc(cityName(f.d))}</span><span class="price"><strong data-v="${Math.round(f.price)}">${priceHTML(f.price)}</strong><em>${opt.pick ? "" : "起"}</em></span></div>
-      <div class="air">${logoHTML(f.airline)}<span class="an">${esc(ORIGIN_NAME[f.o])}出發・${esc(airlineLabel(f.airline))}</span>${nDates > 1 ? `<button class="more-d" data-route="${esc(f.o)}-${esc(f.d)}">${nDates} 組日期 ›</button>` : ""}</div>
-      <div class="when${nDates > 1 ? " tap" : ""}"${nDates > 1 ? ` data-route="${esc(f.o)}-${esc(f.d)}"` : ""}>
-        <b>${esc(fmtDate(f.dep))}${f.ret ? " → " + esc(fmtDate(f.ret)) : ""}</b><span class="dm">${esc([days, stops].filter(Boolean).join("・"))}</span>
-      </div>
-      ${bagShort(f) || (opt.alt && opt.alt.length) ? `<div class="alt">${bagShort(f) ? `<span class="bag-mini ${bagOf(f.airline)}">${icon("bag")}${esc(bagShort(f))}</span>` : ""}${opt.alt && opt.alt.length ? `<span>也可從</span>${opt.alt.slice(0, 3).map(a => `<button class="alt-o" data-route="${esc(a.o)}-${esc(a.d)}" aria-label="${esc(ORIGIN_NAME[a.o])}出發 ${money(a.price)} 起，看日期">${esc(ORIGIN_NAME[a.o])} <b>${Math.round(a.price).toLocaleString("en-US")}</b></button>`).join("")}` : ""}</div>` : ""}
-      ${opt.pick && opt.note ? `<div class="memo">${esc(opt.note)}</div>` : ""}
+    <div class="ig-dots" aria-hidden="true">${n > 1 ? spots.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("") : ""}</div>
+    <div class="ig-acts">
+      ${opt.pick ? "" : favBtn(f.o, f.d, "ig-fav")}
+      ${toCal ? `<button class="ig-act" data-route="${route}" aria-label="看${esc(city)}的價格日曆">${icon("cal")}</button>` : ""}
+      <button class="ig-act" data-share="${route}" data-smode="${esc(state.mode)}" data-stype="${esc(state.type)}" aria-label="分享${esc(city)}這張票">${icon("share")}</button>
+      <span class="price ig-price"><strong data-v="${Math.round(f.price)}">${priceHTML(f.price)}</strong><em>${opt.pick ? "" : "起"}</em></span>
     </div>
+    <div class="ig-likes">${bag ? `<span class="bag-mini ${bagOf(f.airline)}">${icon("bag")}${esc(bag)}</span>` : ""}<span class="dm">${esc([days, stops].filter(Boolean).join("・"))}</span>${nDates > 1 ? `<button class="more-d" data-route="${route}">${nDates} 組日期 ›</button>` : ""}</div>
+    <div class="ig-cap"${go}>
+      <p><b class="ig-name">${esc(air)}</b> ${esc(hookOf(f, save))}飛往<span class="cty">${esc(city)}</span> <span class="flag">${FLAG[f.country] || ""}</span> 只要 <b class="ig-p">${money(f.price)}</b></p>
+      <p><span class="ig-date">${esc(fmtDate(f.dep))}${f.ret ? " → " + esc(fmtDate(f.ret)) : ""}</span>${dur ? ` 這期間還可以去 <b class="ig-ev">${esc(dur.t)}</b>${dur.ev && dur.ev.approx ? "<small>（約）</small>" : ""} ${dur.e}` : ""}</p>
+      <p>機票傳送門 👉 <a class="ig-link" href="${esc(url)}" target="_blank" rel="noopener sponsored">tw.trip.com/${route}</a></p>
+      ${opt.pick && opt.note ? `<p class="memo">${esc(opt.note)}</p>` : ""}
+    </div>
+    ${opt.alt && opt.alt.length ? `<div class="alt"><span>也可從</span>${opt.alt.slice(0, 3).map(a => `<button class="alt-o" data-route="${esc(a.o)}-${esc(a.d)}" aria-label="${esc(ORIGIN_NAME[a.o])}出發 ${money(a.price)} 起，看日期">${esc(ORIGIN_NAME[a.o])} <b>${Math.round(a.price).toLocaleString("en-US")}</b></button>`).join("")}</div>` : ""}
   </article>`;
 }
+// IG 照片左右滑：圓點、1/5、左右箭頭跟著現在那一張
+function syncIg(tr){
+  const ph = tr.closest(".ig-ph"); if (!ph) return;
+  const n = tr.children.length, i = Math.max(0, Math.min(n - 1, Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth))));
+  if (ph.dataset.i === String(i) && ph.dataset.n === String(n)) return;
+  ph.dataset.i = i; ph.dataset.n = n;
+  const card = ph.closest(".card"), cnt = ph.querySelector(".ig-cnt"), dots = card && card.querySelector(".ig-dots");
+  if (cnt) cnt.textContent = `${i + 1}/${n}`;
+  if (dots) [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i));
+}
+// 某一張照片抓不到：那一張拿掉，圓點跟著少一顆（剩一張就不顯示圓點和箭頭）
+function igRemoveSlide(sl){
+  const tr = sl.parentElement, card = sl.closest(".card");
+  // 拿掉的是現在這張前面的：往回移一張，畫面上還是同一張照片
+  const k = [...tr.children].indexOf(sl), cur = Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth));
+  sl.remove();
+  if (k < cur) tr.scrollLeft -= tr.clientWidth;
+  const n = tr.children.length, ph = tr.closest(".ig-ph"), dots = card.querySelector(".ig-dots");
+  if (dots) dots.innerHTML = n > 1 ? Array.from({ length: n }, (_, k) => `<i${k ? "" : ' class="on"'}></i>`).join("") : "";
+  if (n < 2) ph.querySelectorAll(".ig-cnt, .ig-nav").forEach(x => x.remove()); // 圓點那一排留著空位，同一排卡片的按鈕才對齊
+  ph.dataset.i = "-1"; syncIg(tr);
+}
+document.addEventListener("scroll", e => { const t = e.target; if (t && t.classList && t.classList.contains("ig-track")) syncIg(t); }, { capture: true, passive: true });
 
 // 航空公司名稱：名單裡有就用中文名，沒有就寫「其他航空」，資料沒給就請粉絲到 Trip.com 看
 function airlineLabel(code){ return AIRLINE_NAMES[code] || (code ? "其他航空" : "航空公司見 Trip.com"); }
@@ -2072,7 +2251,7 @@ let treePathD = "";
 function drawTreePath(){
   const tree = document.querySelector("#setSheet .tree"), svg = tree && tree.querySelector(".t-path");
   if (!svg || !tree.offsetParent) return;
-  const rows = ["#tripType", "#origin", "#countries", "#months"].map(q => [...tree.querySelectorAll(`${q} button[aria-pressed="true"]`)]);
+  const rows = ["#airType", "#tripType", "#origin", "#countries", "#months"].map(q => [...tree.querySelectorAll(`${q} button[aria-pressed="true"]`)]);
   if (rows.some(r => !r.length)) return;
   const T = tree.getBoundingClientRect();
   const P = rows.map(r => r.map(el => { const b = el.getBoundingClientRect(); return { x: b.left - T.left + b.width / 2, top: b.top - T.top, bot: b.bottom - T.top }; }));
@@ -2468,7 +2647,26 @@ async function loadFlights(){
 /* ====================================================================
    ⑬ 互動
    ==================================================================== */
-function resetPage(){ state.shown = CONFIG.pageSize(); }
+function resetPage(){ state.shown = CONFIG.pageSize(); savePrefs(); }
+// 記住上次選的條件（出發地、國家、月份、廉價／傳統、來回／單程、額外條件），下次打開一樣
+const PREFS_KEY = "howtravle_prefs_v1";
+let prefsLocked = false; // 分享連結、航線頁打開時：這次先照連結的設定，不讀也不蓋掉原本存的（除非客人自己改）
+function savePrefs(){
+  if (prefsLocked) return;
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ o: [...state.origins], c: [...state.countries], m: [...state.months], k: [...state.conds], t: state.type, at: Date.now() })); } catch(e) {}
+}
+function loadPrefs(){
+  let p = null; try { p = JSON.parse(localStorage.getItem(PREFS_KEY) || "null"); } catch(e) {}
+  if (!p || typeof p !== "object") return false;
+  const ok = (v, list) => Array.isArray(v) ? v.filter(x => list(x)) : [];
+  const thisMonth = todayTW().slice(0, 7);
+  ok(p.o, x => ORIGIN_GROUP[x] === x).forEach(x => state.origins.add(x));
+  ok(p.c, x => !!COUNTRIES[x]).forEach(x => state.countries.add(x));
+  ok(p.m, x => /^\d{4}-\d{2}$/.test(x) && x >= thisMonth).forEach(x => state.months.add(x)); // 已經過去的月份不要
+  ok(p.k, x => x === "lcc" || x === "fsc" || CONDS.some(c => c.v === x)).forEach(x => state.conds.add(x));
+  if (p.t === "ow" || p.t === "rt") state.type = p.t;
+  return true;
+}
 function scrollToEl(el){
   if (!el || !el.offsetParent) return; // 看不到的區塊不捲
   const y = el.getBoundingClientRect().top + window.scrollY - 64; // 64＝上方固定的分頁列
@@ -2492,6 +2690,23 @@ $("#tripType").addEventListener("click", e => {
   state.type = b.dataset.v; resetPage(); monthWithResults();
   $("#tripType").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
   renderHero(); renderFlights();
+});
+// 廉價航空／全部／傳統航空（一次選一個）
+function syncAir(){
+  $("#airType").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === state.mode));
+  requestAnimationFrame(drawTreePath);
+}
+$("#airType").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const v = b.dataset.v, prevMode = state.mode;
+  if (v === prevMode) return;
+  state.conds.delete("lcc"); state.conds.delete("fsc");
+  if (v !== "all") state.conds.add(v);
+  syncMode(); syncAir();
+  if (v !== "all") fireworks(b);
+  resetPage(); monthWithResults();
+  renderHero(); // 只看廉價航空／傳統航空時，大圖也只放那種航空
+  renderFlights();
 });
 // 哪裡飛／飛哪裡／幾月飛：可複選；點「全部」清掉；選起來時放花火
 function bindMulti(el, set, after){
@@ -2543,7 +2758,7 @@ document.addEventListener("click", e => { if (e.target.closest("[data-setclose]"
 document.addEventListener("keydown", e => { if (e.key === "Escape" && setOpen) closeSet(); });
 $("#setGo").addEventListener("click", () => { closeSet(); setTimeout(scrollToList, 60); });
 $("#setReset").addEventListener("click", () => {
-  state.origins.clear(); state.countries.clear(); state.months.clear(); state.conds.clear(); syncMode();
+  state.origins.clear(); state.countries.clear(); state.months.clear(); state.conds.clear(); syncMode(); syncAir();
   if (state.type !== "rt"){ state.type = "rt"; $("#tripType").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === "rt")); }
   resetPage(); renderHero(); renderFlights();
 });
@@ -2732,16 +2947,45 @@ function festDate(rule, y){
   const d = new Date(Date.UTC(y, mo - 1, 1)); while (d.getUTCDay() !== dow) d.setUTCDate(d.getUTCDate() + 1);
   d.setUTCDate(d.getUTCDate() + 7 * (Number(m[3]) - 1)); return d.toISOString().slice(0, 10);
 }
-// 某個城市某個月的節慶（城市的、加上整個國家的）
-function festivalsOf(code, monthKey){
-  const c = canon(code), co = countryOf(c), y = Number(monthKey.slice(0, 4));
-  return FESTIVALS.filter(f => f[0] === c || f[0] === co).map(([, rule, name, kind, approx]) => ({ date: festDate(rule, y), name, kind, approx: !!approx }))
-    .filter(f => f.date && f.date.startsWith(monthKey));
+// 當地活動：先用 events.json（真的查過的日期、活動有幾天），抓不到才用上面 FESTIVALS 的固定規則
+let EVENTS = null;
+async function loadEvents(){
+  let j; try { j = await getJSON(CONFIG.eventsUrl); } catch(e) { return; }
+  const ok = (x) => /^\d{4}-\d{2}-\d{2}$/.test(x || "");
+  EVENTS = (Array.isArray(j?.events) ? j.events : []).filter(e => e && ok(e.s) && e.n).map(e => ({
+    cs: (Array.isArray(e.c) ? e.c : [e.c]).map(String), date: e.s, end: ok(e.e) && e.e >= e.s ? e.e : e.s,
+    name: String(e.n), kind: DOODLE_KINDS.includes(e.k) ? e.k : "fest", approx: e.ok === false, src: e.src || "" }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  if (state.loaded && state.tab !== "hotels") renderFlights();
+  if (state.loaded) fillSeoRoute(); // 航線頁的「近期活動」
 }
-// 手繪風小圖：花火、潑水、雪、燈、祭典
+// 某個城市在 a～b 之間（含）有的活動（城市的、加上整個國家的）
+function eventsBetween(code, a, b){
+  const c = canon(code), co = countryOf(c);
+  if (EVENTS) return EVENTS.filter(e => (e.cs.includes(c) || e.cs.includes(co)) && e.date <= b && e.end >= a);
+  // 備用：固定規則（一天的活動）
+  const out = [];
+  for (let y = Number(a.slice(0, 4)); y <= Number(b.slice(0, 4)); y++)
+    for (const [k, rule, name, kind, approx] of FESTIVALS){ if (k !== c && k !== co) continue;
+      const d = festDate(rule, y); if (d && d >= a && d <= b) out.push({ date: d, end: d, name, kind, approx: !!approx }); }
+  return out.sort((x, y) => x.date.localeCompare(y.date));
+}
+// 某個城市某個月的活動（跨月的也算，例如 11/20～3/14 的燈飾，每個月都看得到）
+function festivalsOf(code, monthKey){
+  const [y, m] = monthKey.split("-").map(Number), last = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return eventsBetween(code, monthKey + "-01", `${monthKey}-${String(last).padStart(2, "0")}`);
+}
+// 活動日期的寫法：2/4 或 2/4–2/11
+function eventDateLabel(e){ const md = (x) => `${Number(x.slice(5, 7))}/${Number(x.slice(8))}`; return e.end && e.end !== e.date ? `${md(e.date)}–${md(e.end)}` : md(e.date); }
+const EVENT_EMOJI = { fire: "🎆", snow: "❄️", light: "✨", lantern: "🏮", sakura: "🌸", flower: "🌼", run: "🏃", xmas: "🎄", water: "💦", fest: "🎉" };
+// 手繪風小圖：花火、潑水、雪、燈、祭典、櫻花、花、馬拉松、聖誕樹、燈籠
+const DOODLE_KINDS = ["fire", "water", "snow", "light", "fest", "sakura", "flower", "run", "xmas", "lantern"];
 function doodle(kind, cls = "dd"){
-  const C = { fire: ["#E11D48", "#F59E0B", "#7C3AED"], water: ["#0EA5E9", "#38BDF8", "#0284C7"], snow: ["#60A5FA", "#93C5FD", "#3B82F6"], light: ["#F59E0B", "#FBBF24", "#E11D48"], fest: ["#DC2626", "#F59E0B", "#16A34A"] }[kind] || ["#E11D48", "#F59E0B", "#7C3AED"];
+  const C = { fire: ["#E11D48", "#F59E0B", "#7C3AED"], water: ["#0EA5E9", "#38BDF8", "#0284C7"], snow: ["#60A5FA", "#93C5FD", "#3B82F6"], light: ["#F59E0B", "#FBBF24", "#E11D48"], fest: ["#DC2626", "#F59E0B", "#16A34A"],
+    sakura: ["#EC4899", "#F9A8D4", "#BE185D"], flower: ["#F59E0B", "#FB923C", "#16A34A"], run: ["#2563EB", "#0EA5E9", "#111827"], xmas: ["#16A34A", "#DC2626", "#F59E0B"], lantern: ["#DC2626", "#F59E0B", "#B91C1C"] }[kind] || ["#E11D48", "#F59E0B", "#7C3AED"];
   let g = "";
+  const petals = (cx, cy, r, n, col, pr) => { let h = ""; for (let i = 0; i < n; i++){ const a = i / n * Math.PI * 2 - Math.PI / 2;
+    h += `<circle cx="${(cx + Math.cos(a) * r).toFixed(1)}" cy="${(cy + Math.sin(a) * r).toFixed(1)}" r="${pr}" stroke="${col}"/>`; } return h + `<circle cx="${cx}" cy="${cy}" r="1.2" fill="${col}" stroke="none"/>`; };
   if (kind === "fire"){
     // 兩朵大小不一的花火：線長度故意不一樣，像手畫
     const burst = (cx, cy, r, col, n) => { let h = ""; for (let i = 0; i < n; i++){ const a = i / n * Math.PI * 2 + .2, r1 = r * .35, r2 = r * (.82 + ((i * 37) % 7) / 30);
@@ -2752,6 +2996,16 @@ function doodle(kind, cls = "dd"){
     g = [[10, 10], [22, 16], [14, 26], [29, 7]].map(([x, y], i) => `<path d="M${x} ${y - 6} C ${x + 5} ${y}, ${x + 4} ${y + 5}, ${x} ${y + 5} C ${x - 4} ${y + 5}, ${x - 5} ${y}, ${x} ${y - 6} Z" stroke="${C[i % 3]}"/>`).join("");
   } else if (kind === "snow"){
     g = [[14, 14, 9], [29, 25, 5]].map(([x, y, r], k) => [0, 60, 120].map(a => { const t = a * Math.PI / 180; return `<path d="M${(x - Math.cos(t) * r).toFixed(1)} ${(y - Math.sin(t) * r).toFixed(1)} L${(x + Math.cos(t) * r).toFixed(1)} ${(y + Math.sin(t) * r).toFixed(1)}" stroke="${C[k]}"/>`; }).join("")).join("");
+  } else if (kind === "sakura"){
+    g = petals(14, 14, 5, 5, C[0], 3.2) + petals(28, 25, 3.4, 5, C[1], 2.1) + `<path d="M7 30 q 3 -2 6 0" stroke="${C[2]}"/>`;
+  } else if (kind === "flower"){
+    g = petals(15, 13, 5, 6, C[0], 2.8) + `<path d="M15 19 V 31 M15 26 q 4 -1 6 -5" stroke="${C[2]}"/>` + petals(28, 22, 3, 5, C[1], 1.8);
+  } else if (kind === "run"){
+    g = `<path d="M9 31 V 5" stroke="${C[2]}"/><path d="M9 6 H 27 L 23 11 L 27 16 H 9" stroke="${C[0]}"/><path d="M14 6 V 16 M19 6 V 16 M9 11 H 25" stroke="${C[1]}"/><path d="M18 24 h 9 M21 28 h 7" stroke="${C[1]}"/>`;
+  } else if (kind === "xmas"){
+    g = `<path d="M18 6 L 11 16 H 14.5 L 9 25 H 27 L 21.5 16 H 25 Z" stroke="${C[0]}"/><path d="M18 25 V 30" stroke="${C[2]}"/><path d="M18 2.5 l .9 1.8 1.9.3 -1.4 1.3 .4 1.9 -1.8 -.9 -1.8 .9 .4 -1.9 -1.4 -1.3 1.9 -.3 Z" stroke="${C[2]}"/><circle cx="15" cy="20" r="1" fill="${C[1]}" stroke="none"/><circle cx="21" cy="22" r="1" fill="${C[1]}" stroke="none"/><circle cx="18" cy="14" r="1" fill="${C[1]}" stroke="none"/>`;
+  } else if (kind === "lantern"){
+    g = `<path d="M14 8 H 22 M14 27 H 22" stroke="${C[2]}"/><ellipse cx="18" cy="17.5" rx="8" ry="9" stroke="${C[0]}"/><path d="M18 8.5 C 13 12, 13 23, 18 26.5 C 23 23, 23 12, 18 8.5" stroke="${C[1]}"/><path d="M18 4 V 8 M18 27 V 32 M16.5 32 h 3" stroke="${C[2]}"/>`;
   } else if (kind === "light"){
     g = [[14, 13, 8], [28, 24, 5]].map(([x, y, r], k) => `<path d="M${x} ${y - r} L${x + r * .3} ${y - r * .3} L${x + r} ${y} L${x + r * .3} ${y + r * .3} L${x} ${y + r} L${x - r * .3} ${y + r * .3} L${x - r} ${y} L${x - r * .3} ${y - r * .3} Z" stroke="${C[k]}"/>`).join("");
   } else {
@@ -2831,7 +3085,14 @@ function routeSheetHTML(o, d){
     const [y, mm] = m.split("-").map(Number);
     const first = new Date(Date.UTC(y, mm - 1, 1)).getUTCDay();
     const nDays = new Date(Date.UTC(y, mm, 0)).getUTCDate();
-    const fests = festivalsOf(d, m), festBy = new Map(fests.map(f => [f.date, f]));
+    const fests = festivalsOf(d, m), festBy = new Map(), festFirst = new Set();
+    for (const f of fests){
+      // 小圖只畫在活動真正開始那天；整季的活動（例如兩個月的燈飾）只列在下面，不在每一天畫線
+      if (f.date.startsWith(m)) festFirst.add(f.date + "|" + f.name);
+      if (diffDays(f.date, f.end) > 16){ if (f.date.startsWith(m) && !festBy.has(f.date)) festBy.set(f.date, f); continue; }
+      const a = f.date > m + "-01" ? f.date : m + "-01";
+      for (let k = a; k <= f.end && k.startsWith(m); k = addDays(k, 1)) if (!festBy.has(k)) festBy.set(k, f);
+    }
     const cells = WD.map(w => `<div class="wd">${w}</div>`);
     // 這個月已經整週過去的那幾排不畫（從今天那一週開始），日曆短一點、不用看一堆過去的日子
     const tk = todayTW(), start = m === tk.slice(0, 7) ? Math.max(1, Number(tk.slice(8)) - parseD(tk).getUTCDay()) : 1;
@@ -2839,14 +3100,15 @@ function routeSheetHTML(o, d){
     for (let i = 0; i < lead; i++) cells.push('<div class="day blank"></div>');
     for (let dd = start; dd <= nDays; dd++){
       const key = `${m}-${String(dd).padStart(2, "0")}`, f = byDay.get(key), ix = `style="--i:${lead + dd - start + 1}"`, fe = festBy.get(key);
-      const fz = fe ? doodle(fe.kind, "fz") : "", fl = fe ? `，${fe.name}${fe.approx ? "（約）" : ""}` : "";
+      const first = fe && festFirst.has(key + "|" + fe.name);
+      const fz = first ? doodle(fe.kind, "fz") : "", fl = fe ? `，${fe.name}${fe.approx ? "（約）" : ""}` : "";
       cells.push(f
-        ? `<button class="day lv${lv(f.price)}${f.price === prices[0] ? " best" : ""}${fe ? " fest" : ""}" ${ix} data-day="${key}" aria-label="${mm}月${dd}日 ${money(f.price)}${f.price === prices[0] ? "（最便宜）" : ""}${fl}">${fz}<span class="n">${dd}</span><span class="p">${Math.round(f.price).toLocaleString("en-US")}</span></button>`
-        : `<div class="day nil${fe ? " fest" : ""}" ${ix}${fe ? ` aria-label="${mm}月${dd}日${fl}"` : ""}>${fz}<span class="n" style="font-weight:500">${dd}</span></div>`);
+        ? `<button class="day lv${lv(f.price)}${f.price === prices[0] ? " best" : ""}${fe ? (first ? " fest" : " fest-on") : ""}" ${ix} data-day="${key}" aria-label="${mm}月${dd}日 ${money(f.price)}${f.price === prices[0] ? "（最便宜）" : ""}${fl}">${fz}<span class="n">${dd}</span><span class="p">${Math.round(f.price).toLocaleString("en-US")}</span></button>`
+        : `<div class="day nil${fe ? (first ? " fest" : " fest-on") : ""}" ${ix}${fe ? ` aria-label="${mm}月${dd}日${fl}"` : ""}>${fz}<span class="n" style="font-weight:500">${dd}</span></div>`);
     }
     // 有花火的月份，月份標題旁邊畫幾朵手繪花火
     const deco = fests.some(f => f.kind === "fire") ? `<span class="cal-deco">${doodle("fire", "cd1")}${doodle("fire", "cd2")}${doodle("fire", "cd3")}</span>` : "";
-    const flist = fests.length ? `<ul class="fest-list">${fests.map(f => `<li>${doodle(f.kind, "fl")}<b>${Number(f.date.slice(5, 7))}/${Number(f.date.slice(8))}</b>${esc(f.name)}${f.approx ? "<small>約，以當年公告為準</small>" : ""}</li>`).join("")}</ul>` : "";
+    const flist = fests.length ? `<ul class="fest-list">${fests.map(f => `<li>${doodle(f.kind, "fl")}<b>${eventDateLabel(f)}</b><span>${esc(f.name)}${f.approx ? "<small>約，以當年公告為準</small>" : ""}</span></li>`).join("")}</ul>` : "";
     return `<div class="cal"><h4>${y} 年 ${mm} 月${deco}</h4><div class="cal-grid">${cells.join("")}</div>${flist}</div>`;
   }).join("");
   // 幾組日期：最便宜排到最貴（同價格先出發的在前）
@@ -3031,7 +3293,7 @@ function lucky(){
 
 // 點擊粒子：點下去的地方炸開一圈小粒子（彩色圓點＋小星星＋一圈光環）；訂票、打開日曆這種重要的點擊炸大一點
 const TAP_COLORS = ["#FFC72C", "#FF8A00", "#E11D48", "#4F7BFF", "#22C55E", "#B32ADB"];
-const TAP_SEL = PRESS_LIST() + ", .fav-btn, .alt-o, .more-d, .st-nav, .opt-more, .day[data-day], .vs-c, #openSet";
+const TAP_SEL = PRESS_LIST() + ", .fav-btn, .alt-o, .more-d, .st-nav, .opt-more, .day[data-day], .vs-c, #openSet, .ig-act, .ig-nav, .ig-link";
 const TAP_BIG = ".cta, .opt, .pass, .hero-cta, .vs-c, .card, .tile.story, #luckyBtn, #again";
 let tapLayer = null, tapLive = 0;
 function tapBurst(x, y, big){
@@ -3070,6 +3332,8 @@ document.addEventListener("pointerdown", e => {
   const el = e.target.closest && e.target.closest(PRESS); if (!el) return;
   // 卡片上的愛心有自己的動畫，不要整張卡片縮
   if (el.classList.contains("card") && e.target.closest(".fav-btn, .when, .more-d, .alt-o")) return;
+  // IG 卡片只有按照片時整張縮一下（按文案、連結、箭頭時縮了，連結會從手指下面跑掉，點不到）
+  if (el.classList.contains("ig") && (!e.target.closest(".ig-ph") || e.target.closest(".ig-nav"))) return;
   unpress(); pressed = el; el.classList.add("press");
   if (e.pointerType === "touch" && navigator.vibrate && (el.matches(".card, .pass, .cta, .hero-cta"))) { try { navigator.vibrate(8); } catch(err) {} }
   const r = el.matches(RIPPLE) && MOTION ? el : null;
@@ -3091,6 +3355,9 @@ document.addEventListener("click", e => {
   if (t.closest("[data-close]")){ closeSheet(); return; }
   const og = t.closest("[data-origin]"); if (og){ state.origins.clear(); state.origins.add(og.dataset.origin); resetPage(); syncTree(); renderHero(); renderFlights(); return; }
   const hr = t.closest("[data-hroute]"); if (hr){ const [o, d] = hr.dataset.hroute.split("-"); sheetFrom = "hotel"; openHotelRoute(o, d); return; }
+  const nv = t.closest("[data-ignav]");
+  if (nv){ const tr = nv.closest(".ig-ph").querySelector(".ig-track"); tr.scrollBy({ left: Number(nv.dataset.ignav) * tr.clientWidth, behavior: MOTION ? "smooth" : "auto" }); return; }
+  const lk = t.closest("a[href]"); if (lk && !lk.hasAttribute("data-route")) return; // 連結自己會打開（例如 IG 文案的機票傳送門）
   const r = t.closest("[data-route]"); if (r){ if (e.defaultPrevented) return; // 旁邊的輪播卡片：只轉到中間
     const [o, d] = r.dataset.route.split("-"); sheetFrom = entryOf(r) || sheetFrom; openRouteFrom(r, o, d); return; }
   const sh = t.closest("[data-share]"); if (sh){ const [o, d] = sh.dataset.share.split("-"); shareRoute(o, d, sh.dataset.smode, sh.dataset.stype); return; }
@@ -3135,6 +3402,8 @@ function fillSeoRoute(){
     ${[...byM.keys()].sort().map(k => { const f = byM.get(k); return `<tr><td>${Number(k.slice(0, 4))} 年 ${Number(k.slice(5))} 月</td><td><b>${money(f.price)}</b></td><td>${esc(airlineLabel(f.airline))}${bagShort(f) ? `<small>${esc(bagShort(f))}</small>` : ""}</td></tr>`; }).join("")}
     </tbody></table>
     ${vl && vf ? `<p class="seo-vs">廉航最低 <b>${money(vl.price)}</b>（託運另購）、傳統航空最低 <b>${money(vf.price)}</b>（通常含託運）。</p>` : ""}
+    ${(() => { const t = todayTW(), evs = eventsBetween(d, t, addDays(t, 180)).slice(0, 8);
+      return evs.length ? `<h2>${esc(cityName(d))}近期活動</h2><ul class="seo-ev">${evs.map(e => `<li><b>${eventDateLabel(e)}</b> ${esc(e.name)}${e.approx ? "（約，以當年公告為準）" : ""}</li>`).join("")}</ul>` : ""; })()}
     <button class="cta seo-open" data-route="${esc(o)}-${esc(d)}">${icon("grid")}打開${esc(ORIGIN_NAME[o])}飛${esc(cityName(d))}價格日曆</button>`;
 }
 // 分享連結 ?route=KHH-SEL：資料載入後直接打開那條航線
@@ -3386,6 +3655,8 @@ function applyBudget(user){
 }
 $("#rbudIn").addEventListener("input", () => applyBudget(true));
 document.addEventListener("keydown", e => {
+  const ig = (e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches('.ig-ph[role="button"][data-route]') ? e.target : null;
+  if (ig){ e.preventDefault(); const [o, d] = ig.dataset.route.split("-"); sheetFrom = "card"; openRouteFrom(ig, o, d); return; }
   const g = e.target.closest && e.target.closest("#radar .pt");
   if (g && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); const [o, d] = g.dataset.route.split("-"); openRoute(o, d); }
 });
@@ -3393,7 +3664,13 @@ document.addEventListener("keydown", e => {
 // 分享連結帶的分頁／單程（?m=fsc、?t=ow）
 (function applyUrlMode(){
   let q; try { q = new URLSearchParams(location.search); } catch(e) { return; }
-  if (q.get("m") === "fsc"){ state.conds.add("fsc"); syncMode(); } // 舊的「傳統航空」分享連結＝勾「僅看傳統」
+  // 一般打開：用上次存的設定；分享連結（?route=）、航線頁：照連結，不套用也不蓋掉存的
+  prefsLocked = !!(window.SEO_ROUTE || q.get("route") || q.get("m") || q.get("t"));
+  if (!prefsLocked && loadPrefs()){
+    syncMode(); syncAir(); syncTree();
+    $("#tripType").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === state.type));
+  }
+  if (q.get("m") === "fsc"){ state.conds.add("fsc"); syncMode(); syncAir(); } // 「傳統航空」的分享連結
   if (q.get("t") === "ow"){
     state.type = "ow";
     $("#tripType").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x.dataset.v === "ow"));
@@ -3438,6 +3715,7 @@ function segThumb(box, attr){
 }
 segThumb(document.querySelector(".tabs"), "aria-selected");
 segThumb($("#tripType"), "aria-pressed");
+segThumb($("#airType"), "aria-pressed");
 
 if (MOTION){
   // 進度條：小飛機在進度條的最前面
@@ -3475,7 +3753,7 @@ if (MOTION){
     let tc = null;
     document.addEventListener("pointermove", e => {
       if (e.pointerType !== "mouse") return;
-      const c = e.target.closest && e.target.closest(".card");
+      const c = e.target.closest && e.target.closest(".card:not(.ig)");
       if (tc && tc !== c){ tc.classList.remove("tilt"); const ph0 = tc.querySelector(".ph"); if (ph0){ ph0.style.removeProperty("--rx"); ph0.style.removeProperty("--ry"); } tc = null; }
       if (!c) return;
       const ph = c.querySelector(".ph"); if (!ph) return;
@@ -3529,7 +3807,7 @@ const AUTOSET_KEY = "howtravle_autoset_v1";
 })();
 syncMode();
 renderChips(); renderMonths(); renderTiles(); renderHotelHero();
-loadFlights(); loadPicks(); loadHotels();
+loadEvents(); loadFlights(); loadPicks(); loadHotels();
 </script>
 </body>
 </html>

@@ -199,17 +199,18 @@ async function measure(page) {
         out.push(`照片沒填滿框：${img.alt}（照片 ${img.offsetWidth}x${img.offsetHeight}，框 ${pe.clientWidth}x${pe.clientHeight}）`);
       if (getComputedStyle(img).objectFit !== "cover") out.push(`照片不是 cover：${img.alt}`);
     }
-    // 2. 卡片照片框比例一致（機票卡 16:10、酒店城市卡 1:1）
+    // 2. 卡片照片框比例一致（機票卡＝IG 貼文 1:1、酒店城市卡 1:1）
     for (const ph of document.querySelectorAll(".card .ph")) {
       if (!vis(ph)) continue;
-      const r = R(ph), want = ph.closest(".card.hc") ? 1 : 1.6;
+      const r = R(ph), want = ph.closest(".card.hc, .card.ig") ? 1 : 1.6;
       if (Math.abs(r.width / r.height - want) > 0.02) out.push(`卡片照片比例不對：${(r.width / r.height).toFixed(2)}（應為 ${want.toFixed(2)}）`);
     }
     // 3. 航空公司標誌：框大小一致、圖在框內、跟文字垂直置中
     for (const lg of document.querySelectorAll(".card .logo")) {
       if (!vis(lg)) continue;
-      const r = R(lg);
-      if (r.width > 60.5 || !near(r.height, 20)) out.push(`標誌框大小不對：${r.width}x${r.height}`);
+      const r = R(lg), big = !!lg.closest(".ig-head");
+      if (r.width > (big ? 76.5 : 60.5) || !near(r.height, big ? 26 : 20)) out.push(`標誌框大小不對：${r.width}x${r.height}`);
+      if (big) { const nm = lg.parentElement.querySelector(".ig-name"); if (nm) { const a = R(nm); if (Math.abs((r.top + r.bottom) / 2 - (a.top + a.bottom) / 2) > 3) out.push(`IG 抬頭的標誌跟航空公司名字沒有垂直置中：${nm.textContent}`); } }
       const inner = lg.firstElementChild;
       if (inner) {
         const i = R(inner);
@@ -229,7 +230,7 @@ async function measure(page) {
       for (const c of cards) (rows[Math.round(R(c).top)] ||= []).push(c);
       for (const [top, cs] of Object.entries(rows)) {
         if (cs.length < 2) continue;
-        const hs = cs.map(c => R(c).height), bs = cs.map(c => R(c.querySelector(".cb")).top);
+        const hs = cs.map(c => R(c).height), bs = cs.map(c => R(c.querySelector(".cb, .ig-acts")).top);
         const phs = cs.map(c => R(c.querySelector(".ph")).bottom);
         if (Math.max(...hs) - Math.min(...hs) > 1) out.push(`同一列卡片高度不一（top=${top}）：${hs.map(h => h.toFixed(0)).join("/")}`);
         if (Math.max(...bs) - Math.min(...bs) > 1) out.push(`同一列卡片文字區沒對齊（top=${top}）`);
@@ -255,7 +256,28 @@ async function measure(page) {
         }
       }
     }
-    for (const fb of document.querySelectorAll(".card .fav-btn")) {
+    for (const grid of document.querySelectorAll(".grid")) {
+      const cards = [...grid.children].filter(c => c.classList.contains("ig") && vis(c));
+      const rows = {};
+      for (const c of cards) (rows[Math.round(R(c).top)] ||= []).push(c);
+      for (const cs of Object.values(rows)) {
+        if (cs.length < 2) continue;
+        for (const [sel, name] of [[".ig-head", "IG 抬頭"], [".ig-acts", "愛心那排"], [".ig-likes", "行李天數那排"], [".ig-cap", "文案"]]) {
+          const v = cs.map(c => R(c.querySelector(sel)).top);
+          if (Math.max(...v) - Math.min(...v) > 1) out.push(`同一排 IG 卡片的${name}沒對齊`);
+        }
+      }
+    }
+    for (const c of document.querySelectorAll(".card.ig")) {
+      if (!vis(c)) continue;
+      const acts = c.querySelector(".ig-acts"), fv = acts && acts.querySelector(".fav-btn"), ph = R(c.querySelector(".ig-ph")), cr = R(c);
+      if (fv && Math.abs(R(fv).left - R(acts).left) > 12) out.push("IG 卡片的愛心不在愛心那排最左邊");
+      if (Math.abs(ph.left - cr.left) > 1.5 || Math.abs(ph.right - cr.right) > 1.5) out.push("IG 照片沒有跟貼文框一樣寬");
+      const dots = c.querySelectorAll(".ig-dots i").length, sl = c.querySelectorAll(".ig-sl").length;
+      if (sl > 1 && dots !== sl) out.push(`IG 圓點數（${dots}）跟照片張數（${sl}）不一樣`);
+      for (const t of c.querySelectorAll(".ig-tag, .ig-cnt, .badge")) { const r = R(t); if (!t.closest(".ig-sl:not(:first-child)") && (r.left < ph.left - 1 || r.right > ph.right + 1)) out.push(`IG 照片上的字超出照片：${t.textContent.trim().slice(0, 10)}`); }
+    }
+    for (const fb of document.querySelectorAll(".card:not(.ig) .fav-btn")) {
       if (!vis(fb)) continue;
       const card = fb.closest(".card"), ph = R(card.querySelector(".ph")), r = R(fb), bd = card.querySelector(".badges");
       if (r.top < ph.top || r.bottom > ph.bottom || r.right > ph.right || r.left < ph.left + ph.width / 2) out.push("收藏愛心不在照片右上角");
@@ -277,10 +299,11 @@ async function measure(page) {
       if (y < barBottom + 2 || y > innerHeight - 2) return true;               // 被上方分頁列擋住或在畫面外：不算
       if (sheetOpen !== !!el.closest("#sheet")) return true;                    // 面板打開時只看面板裡的
       const top = document.elementFromPoint(x, y); return !!(top && top.closest(sel)); };
-    for (const b of document.querySelectorAll(".card .badge")) if (vis(b) && !hitIs(b, ".card-link")) out.push("點照片上的標籤不會去訂票");
+    for (const b of document.querySelectorAll(".card .badge")) if (vis(b) && !hitIs(b, ".card-link, .ig-ph")) out.push("點照片上的標籤不會去訂票");
     for (const b of document.querySelectorAll(".card .fav-btn")) if (vis(b) && !hitIs(b, ".fav-btn")) out.push("愛心被蓋住點不到");
     for (const b of document.querySelectorAll(".card .more-d")) if (vis(b) && !hitIs(b, ".more-d")) out.push("「N 組日期」被蓋住點不到");
-    for (const b of document.querySelectorAll(".card .cty")) if (vis(b) && !hitIs(b, ".card-link")) out.push("點城市名稱不會去訂票");
+    for (const b of document.querySelectorAll(".card .cty")) if (vis(b) && !hitIs(b, ".card-link, .ig-cap")) out.push("點城市名稱不會去訂票");
+    for (const b of document.querySelectorAll(".card .ig-link, .card .ig-act, .card .ig-nav")) if (vis(b) && getComputedStyle(b).display !== "none" && !hitIs(b, ".ig-link, .ig-act, .ig-nav")) out.push(`IG 卡片的按鈕或連結被蓋住點不到：${b.className}`);
     // 其他熱門航線（文字列）：高度一樣、文字不超出
     const rrows = [...document.querySelectorAll(".rrow")].filter(vis);
     if (rrows.length) { const hs = rrows.map(e => Math.round(R(e).height)); if (Math.max(...hs) - Math.min(...hs) > 1) out.push("熱門航線列高度不一"); }
@@ -291,7 +314,7 @@ async function measure(page) {
       if (c && p) { const a = R(c), b = R(p); if (a.right > b.left + 1) out.push(`城市名稱壓到價格：${c.textContent}`); if (b.right > card.right + 1) out.push("價格超出卡片"); }
     }
     // 6. 文字被截斷或撐破
-    for (const sel of [".cap .city", ".air .an", ".cty", ".hc-fly span", ".t-kid .m", ".t-kid .p", ".pr-end b", ".pf-p strong", ".pf-d", ".price", ".when b", ".when .dm", ".more-d", ".tile .t b", ".tile .t span", ".month .p", ".month .m", ".tabs button", ".hero h2", ".badge", ".mini .md", ".mini .mp strong", ".tk-end b", ".tk-p strong", ".mini .ms", ".mini .mc", ".pbadge", ".chip", ".clear-c", ".rrow .rr-c", ".rrow .rr-go", ".win-in h3", ".win .eyebrow", ".win-sub", ".btn2"]) {
+    for (const sel of [".ig-name", ".ig-sub", ".ig-likes .dm", ".ig-cnt", ".ig-price", ".cap .city", ".air .an", ".cty", ".hc-fly span", ".t-kid .m", ".t-kid .p", ".pr-end b", ".pf-p strong", ".pf-d", ".price", ".when b", ".when .dm", ".more-d", ".tile .t b", ".tile .t span", ".month .p", ".month .m", ".tabs button", ".hero h2", ".badge", ".mini .md", ".mini .mp strong", ".tk-end b", ".tk-p strong", ".mini .ms", ".mini .mc", ".pbadge", ".chip", ".clear-c", ".rrow .rr-c", ".rrow .rr-go", ".win-in h3", ".win .eyebrow", ".win-sub", ".btn2"]) {
       for (const el of document.querySelectorAll(sel)) {
         if (!vis(el)) continue;
         const s3 = el.closest(".s3d"); if (s3 && s3.style.transform) continue; // 3D 轉到旁邊的輪播卡片不量
@@ -306,7 +329,12 @@ async function measure(page) {
       const b = ph.querySelector(".badges"), r = R(ph);
       if (b && b.children.length) { const br = R(b.lastElementChild); if (br.right > r.right || br.bottom > r.bottom) out.push("照片上的標籤超出照片"); }
     }
-    for (const card of document.querySelectorAll(".card")) {
+    for (const card of document.querySelectorAll(".card.ig")) {
+      if (!vis(card)) continue;
+      if (!card.querySelector(".ig-ph[data-route], .ig-ph[role]") && !card.querySelector(".ig-cap .ig-link")) out.push("IG 卡片的照片點了沒有反應");
+      if (!card.querySelector(".ig-cap .ig-link[href*='trip.com']")) out.push("IG 卡片沒有機票傳送門");
+    }
+    for (const card of document.querySelectorAll(".card:not(.ig)")) {
       if (!vis(card)) continue;
       const l = card.querySelector(":scope > .card-link");
       if (!l) { out.push("卡片沒有整張可點的連結"); continue; }
@@ -382,7 +410,7 @@ async function measure(page) {
     const tree = document.querySelector(".tree"), svg = tree && tree.querySelector(".t-path");
     if (tree && vis(tree) && svg && svg.dataset.pts) {
       const T = R(tree), pts = JSON.parse(svg.dataset.pts);
-      ["#tripType", "#origin", "#countries", "#months"].forEach((q, i) => [...tree.querySelectorAll(`${q} button[aria-pressed="true"]`)].forEach((b, k) => {
+      ["#airType", "#tripType", "#origin", "#countries", "#months"].forEach((q, i) => [...tree.querySelectorAll(`${q} button[aria-pressed="true"]`)].forEach((b, k) => {
         const r = R(b), cx = r.left - T.left + r.width / 2;
         if (!pts[i] || Math.abs(cx - pts[i][k]) > 1.5) out.push(`選機票的線沒有連到選到的按鈕正中間（第 ${i + 1} 排：${Math.round(cx)} vs ${pts[i] && pts[i][k]}）`); }));
     }
@@ -430,7 +458,7 @@ try {
     // fsc＝便宜機票分頁勾「僅看傳統」（已經沒有傳統航空分頁）
     for (const tab of ["flights", "fsc", "hotels"]) {
       await page.click(`.tabs button[data-tab="${tab === "fsc" ? "flights" : tab}"]`);
-      if (tab === "fsc") await setClick(page, '#filters button[data-v="fsc"]');
+      if (tab === "fsc") await setClick(page, '#airType button[data-v="fsc"]');
       // 捲動整頁讓延遲載入的照片都載入
       await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 400) { window.scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); } window.scrollTo(0, 0); });
       await page.waitForTimeout(700);
@@ -447,7 +475,7 @@ try {
       const fbNames = await page.$$eval(".ph .fb", els => els.filter(e => !e.closest("section.hidden") && !e.parentElement.querySelector(".bgimg.ok")).map(e => e.textContent));
       console.log(`[${w}px ${tab}] 照片載入 ${ok} 張、使用漸層底 ${fb} 個${fb ? "（" + fbNames.join("、") + "）" : ""}、問題 ${issues.length} 個`);
       if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `layout-${w}-${tab}.png`), fullPage: true });
-      if (tab === "fsc") await setClick(page, '#filters button[data-v="fsc"]');
+      if (tab === "fsc") await setClick(page, '#airType button[data-v="all"]');
     }
     // 便宜票雷達：標籤不重疊、不超出、點了要開價格日曆
     await page.click('.tabs button[data-tab="flights"]');
