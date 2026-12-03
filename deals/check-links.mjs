@@ -689,6 +689,42 @@ try {
     await page.close();
   }
 
+  // 手機（觸控）：手指碰到 IG 照片時，卡片不能縮、照片外框不能變暗或有濾鏡動畫——iPhone Safari 會把正在滑的照片取消掉（滑不動）。
+  // 手指往左滑換到第 2 張、不打開價格日曆；輕點照片打開價格日曆
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "no-preference" });
+    const page = await ctx.newPage();
+    await page.route("**/*workers.dev/**", r => r.fulfill({ contentType: "application/json", body: JSON.stringify(r.request().url().includes("part=fsc") ? FSC : MOCK) }));
+    // 照片用固定的假圖（不靠網路）：不然滑到一半有照片抓不到被拿掉，張數、第幾張會跟著變
+    const pic = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="960"><rect width="100%" height="100%" fill="#3b6ea5"/></svg>`;
+    await page.route("https://en.wikipedia.org/w/api.php**", r => { const ts = new URL(r.request().url()).searchParams.get("titles").split("|");
+      r.fulfill({ contentType: "application/json", body: JSON.stringify({ query: { pages: ts.map(t => ({ title: t, thumbnail: { source: `https://img.mock/${encodeURIComponent(t)}.svg` } })) } }) }); });
+    await page.route(/^https:\/\/(img\.mock|commons\.wikimedia\.org|upload\.wikimedia\.org)\//, r => r.fulfill({ contentType: "image/svg+xml", body: pic }));
+    await page.goto(base); await page.waitForSelector("#flightList .card.ig .ig-cnt");
+    const ph = await page.$("#flightList .card.ig .ig-ph:has(.ig-cnt)");
+    await page.waitForFunction(e => e.querySelector(".ig-sl .bgimg.ok"), ph, { timeout: 5000 }).catch(() => {});
+    await ph.scrollIntoViewIfNeeded(); await page.waitForTimeout(400);
+    const b = await ph.boundingBox(), cx = Math.round(b.x + b.width / 2), cy = Math.round(b.y + b.height / 2);
+    const cdp = await ctx.newCDPSession(page);
+    const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+    const look = () => ph.evaluate(e => { const c = e.closest(".card"), s = getComputedStyle(e), tp = s.transitionProperty.split(", "), td = s.transitionDuration.split(", ");
+      return { press: c.classList.contains("press"), scale: getComputedStyle(c).scale, filter: s.filter,
+        filterAnim: tp.some((p, k) => (p === "filter" || p === "all") && parseFloat(td[k % td.length]) > 0),
+        cnt: e.querySelector(".ig-cnt")?.textContent || "", open: !document.querySelector("#sheet").classList.contains("hidden") }; });
+    await touch("touchStart", cx + 120, cy); await page.waitForTimeout(250);
+    const down = await look();
+    if (down.press || !["none", "1"].includes(down.scale) || down.filter !== "none") problems.push(`手指碰到 IG 照片時，卡片縮了或照片外框變暗（iPhone 會滑不動）：${JSON.stringify(down)}`);
+    if (down.filterAnim) problems.push("IG 照片外框不能有濾鏡動畫（iPhone 會滑不動）");
+    for (let i = 1; i <= 12; i++) { await touch("touchMove", cx + 120 - i * 20, cy); await page.waitForTimeout(16); }
+    await touch("touchEnd"); await page.waitForTimeout(900);
+    const after = await look();
+    if (!/^2\//.test(after.cnt)) problems.push(`手指往左滑，IG 照片沒有換到第 2 張：${after.cnt}`);
+    if (after.open) problems.push("左右滑 IG 照片不該打開價格日曆");
+    await touch("touchStart", cx, cy); await page.waitForTimeout(60); await touch("touchEnd");
+    await page.waitForSelector("#sheet:not(.hidden) .opt", { timeout: 3000 }).catch(() => problems.push("手機輕點 IG 照片沒有打開價格日曆"));
+    await ctx.close();
+  }
+
   // 同一組條件（日本＋直飛）：大圖、雷達、限時動態、清單看到的城市和價格要一樣；價格日曆也照直飛
   {
     const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
