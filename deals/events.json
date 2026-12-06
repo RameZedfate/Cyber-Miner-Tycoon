@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30",
+  "updated_at": "2026-12-07",
   "note": "價格日曆、IG 機票卡用的當地活動。c=城市代碼或國家代碼（可多個），s/e=開始/結束日，n=名稱，k=小圖（fire 花火、snow 雪、light 燈飾、lantern 燈籠、sakura 櫻花、flower 花、run 馬拉松、xmas 聖誕、water 潑水、fest 祭典），ok=true 已正式公布、false 照往年推估（畫面寫「約」），src=資料來源",
   "events": [
     {"c": "TYO", "s": "2026-11-12", "e": "2027-02-14", "n": "丸之內聖誕燈飾", "k": "light", "ok": true, "src": "https://www.fashion-press.net/news/152680"},
@@ -41,7 +41,7 @@
     {"c": "OKA", "s": "2027-01-16", "e": "2027-01-31", "n": "本部八重岳櫻花祭", "k": "sakura", "ok": true, "src": "https://www.town.motobu.okinawa.jp/doc/2026111700026"},
     {"c": "OKA", "s": "2027-01-30", "e": "2027-01-31", "n": "名護櫻花祭", "k": "sakura", "ok": true, "src": "https://nagomun.or.jp/recommend/18205/"},
     {"c": "OKA", "s": "2027-02-21", "e": "2027-02-21", "n": "沖繩馬拉松", "k": "run", "ok": true, "src": "https://ryukyushimpo.jp/ryukyushimpo-notice/entry-5531091.html"},
-    {"c": "OKA", "s": "2027-04-10", "e": "2027-04-10", "n": "琉球海炎祭（宜野灣花火）", "k": "fire", "ok": false, "src": "https://japan-event.info/ja/articles/ryukyu-kaiensai-fireworks-2027"},
+    {"c": "OKA", "s": "2027-04-17", "e": "2027-04-17", "n": "琉球海炎祭（宜野灣花火）", "k": "fire", "ok": true, "src": "https://koubo.jp/article/146174"},
     {"c": "OKA", "s": "2027-05-03", "e": "2027-05-05", "n": "那霸龍舟賽（Hari）", "k": "fest", "ok": false, "src": "https://www.naha-navi.or.jp/"},
     {"c": "OKA", "s": "2027-10-10", "e": "2027-10-10", "n": "那霸大綱挽", "k": "fest", "ok": false, "src": "https://www.naha-navi.or.jp/"},
     {"c": "NGS", "s": "2027-02-05", "e": "2027-02-21", "n": "長崎燈會", "k": "lantern", "ok": true, "src": "https://www.at-nagasaki.jp/lantern-festival"},
