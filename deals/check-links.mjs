@@ -647,14 +647,19 @@ try {
       lines: [...c.querySelectorAll(".ig-cap p")].map(p => p.textContent.replace(/\s+/g, " ").trim()), link: c.querySelector(".ig-cap .ig-link")?.href || "",
       dots3: !!c.querySelector(".ig-head [aria-label*='更多'], .ig-head .more") })));
     if (!ig.length) problems.push("沒有 IG 機票卡");
+    // 圖示全部是自己畫的 SVG：網頁原始碼裡不能有 emoji；文案有國旗和活動小圖示
+    const emo = [...new Set(fs.readFileSync(path.join(DIR, "index.html"), "utf8").match(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu) || [])];
+    if (emo.length) problems.push(`網頁裡還有 emoji：${emo.join(" ")}`);
+    const pics = await page.evaluate(() => { const c = document.querySelector("#flightList .card.ig"); return { flag: !!c.querySelector(".ig-cap svg.flag[aria-label]"), ev: !!c.querySelector(".ig-cap svg.ev-ic"), all: Object.keys(COUNTRIES).filter(k => !flagHTML(k)), kinds: DOODLE_KINDS.filter(k => !ICONS[EVENT_ICON[k][0]]) }; });
+    if (!pics.flag || !pics.ev || pics.all.length || pics.kinds.length) problems.push(`國旗或活動小圖示沒畫出來：${JSON.stringify(pics)}`);
     for (const c of ig.slice(0, 4)) {
       if (!c.logo || !c.name || !/出發$/.test(c.sub)) problems.push(`IG 抬頭要有航空公司標誌、名字、出發地：${JSON.stringify(c)}`);
       if (c.dots3) problems.push("IG 抬頭右邊不要三個點");
       if (c.slides > 5 || c.slides < 1) problems.push(`IG 照片應該 1～5 張：${c.slides}`);
       if (c.slides > 1 && (c.dots !== c.slides || c.cnt !== `1/${c.slides}`)) problems.push(`IG 圓點、1/N 跟照片張數不一樣：${c.dots}／${c.cnt}／${c.slides}`);
       if (!/飛往.+ 只要 NT\$[\d,]+$/.test(c.lines[0] || "") || !c.lines[0].startsWith(c.name)) problems.push(`IG 文案第一行不對：${c.lines[0]}`);
-      if (!/^\d+\/\d+（.）( → \d+\/\d+（.）)? 這期間還可以去 /.test(c.lines[1] || "")) problems.push(`IG 文案第二行不對：${c.lines[1]}`);
-      if (!/^機票傳送門 👉 tw\.trip\.com\/[A-Z]{3}-[A-Z]{3}$/.test(c.lines[2] || "")) problems.push(`IG 文案第三行不對：${c.lines[2]}`);
+      if (!/^\d+\/\d+\(.\)( → \d+\/\d+\(.\))? 這期間還可以去 /.test(c.lines[1] || "")) problems.push(`IG 文案第二行不對：${c.lines[1]}`);
+      if (!/^機票傳送門 tw\.trip\.com\/[A-Z]{3}-[A-Z]{3}$/.test(c.lines[2] || "")) problems.push(`IG 文案第三行不對：${c.lines[2]}`);
       if (!c.link.includes("Allianceid=7106961")) problems.push(`機票傳送門不是聯盟連結：${c.link}`);
     }
     // 開頭依航空公司換說法（虎航）
@@ -687,6 +692,42 @@ try {
     await page.waitForSelector("#sheet:not(.hidden) .opt", { timeout: 3000 }).catch(() => problems.push("IG 照片按 Enter 沒有打開價格日曆"));
     await checkLinks(page, "IG 機票卡", "howtravle_ig_test");
     await page.close();
+  }
+
+  // 手機（觸控）：手指碰到 IG 照片時，卡片不能縮、照片外框不能變暗或有濾鏡動畫——iPhone Safari 會把正在滑的照片取消掉（滑不動）。
+  // 手指往左滑換到第 2 張、不打開價格日曆；輕點照片打開價格日曆
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: "no-preference" });
+    const page = await ctx.newPage();
+    await page.route("**/*workers.dev/**", r => r.fulfill({ contentType: "application/json", body: JSON.stringify(r.request().url().includes("part=fsc") ? FSC : MOCK) }));
+    // 照片用固定的假圖（不靠網路）：不然滑到一半有照片抓不到被拿掉，張數、第幾張會跟著變
+    const pic = `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="960"><rect width="100%" height="100%" fill="#3b6ea5"/></svg>`;
+    await page.route("https://en.wikipedia.org/w/api.php**", r => { const ts = new URL(r.request().url()).searchParams.get("titles").split("|");
+      r.fulfill({ contentType: "application/json", body: JSON.stringify({ query: { pages: ts.map(t => ({ title: t, thumbnail: { source: `https://img.mock/${encodeURIComponent(t)}.svg` } })) } }) }); });
+    await page.route(/^https:\/\/(img\.mock|commons\.wikimedia\.org|upload\.wikimedia\.org)\//, r => r.fulfill({ contentType: "image/svg+xml", body: pic }));
+    await page.goto(base); await page.waitForSelector("#flightList .card.ig .ig-cnt");
+    const ph = await page.$("#flightList .card.ig .ig-ph:has(.ig-cnt)");
+    await page.waitForFunction(e => e.querySelector(".ig-sl .bgimg.ok"), ph, { timeout: 5000 }).catch(() => {});
+    await ph.scrollIntoViewIfNeeded(); await page.waitForTimeout(400);
+    const b = await ph.boundingBox(), cx = Math.round(b.x + b.width / 2), cy = Math.round(b.y + b.height / 2);
+    const cdp = await ctx.newCDPSession(page);
+    const touch = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+    const look = () => ph.evaluate(e => { const c = e.closest(".card"), s = getComputedStyle(e), tp = s.transitionProperty.split(", "), td = s.transitionDuration.split(", ");
+      return { press: c.classList.contains("press"), scale: getComputedStyle(c).scale, filter: s.filter,
+        filterAnim: tp.some((p, k) => (p === "filter" || p === "all") && parseFloat(td[k % td.length]) > 0),
+        cnt: e.querySelector(".ig-cnt")?.textContent || "", open: !document.querySelector("#sheet").classList.contains("hidden") }; });
+    await touch("touchStart", cx + 120, cy); await page.waitForTimeout(250);
+    const down = await look();
+    if (down.press || !["none", "1"].includes(down.scale) || down.filter !== "none") problems.push(`手指碰到 IG 照片時，卡片縮了或照片外框變暗（iPhone 會滑不動）：${JSON.stringify(down)}`);
+    if (down.filterAnim) problems.push("IG 照片外框不能有濾鏡動畫（iPhone 會滑不動）");
+    for (let i = 1; i <= 12; i++) { await touch("touchMove", cx + 120 - i * 20, cy); await page.waitForTimeout(16); }
+    await touch("touchEnd"); await page.waitForTimeout(900);
+    const after = await look();
+    if (!/^2\//.test(after.cnt)) problems.push(`手指往左滑，IG 照片沒有換到第 2 張：${after.cnt}`);
+    if (after.open) problems.push("左右滑 IG 照片不該打開價格日曆");
+    await touch("touchStart", cx, cy); await page.waitForTimeout(60); await touch("touchEnd");
+    await page.waitForSelector("#sheet:not(.hidden) .opt", { timeout: 3000 }).catch(() => problems.push("手機輕點 IG 照片沒有打開價格日曆"));
+    await ctx.close();
   }
 
   // 同一組條件（日本＋直飛）：大圖、雷達、限時動態、清單看到的城市和價格要一樣；價格日曆也照直飛

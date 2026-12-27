@@ -268,11 +268,20 @@ async function measure(page) {
         }
       }
     }
+    // 「NT$」和後面的數字不能疊在一起
+    for (const e of document.querySelectorAll(".cur")) {
+      const nx = e.nextSibling; if (!vis(e) || !nx || !nx.textContent.trim()) continue;
+      const r = document.createRange(); r.selectNodeContents(nx);
+      if (r.getBoundingClientRect().left < R(e).right - 1) { out.push(`「NT$」跟數字疊在一起：${(e.parentElement.className || e.parentElement.parentElement.className)}`); break; }
+    }
     for (const c of document.querySelectorAll(".card.ig")) {
       if (!vis(c)) continue;
       const acts = c.querySelector(".ig-acts"), fv = acts && acts.querySelector(".fav-btn"), ph = R(c.querySelector(".ig-ph")), cr = R(c);
       if (fv && Math.abs(R(fv).left - R(acts).left) > 12) out.push("IG 卡片的愛心不在愛心那排最左邊");
-      if (Math.abs(ph.left - cr.left) > 1.5 || Math.abs(ph.right - cr.right) > 1.5) out.push("IG 照片沒有跟貼文框一樣寬");
+      if (c.closest(".grid.wide") && innerWidth >= 760) { // 電腦版精選只有 1～2 張：照片在左邊、上下左貼齊卡片，文字在右邊
+        if (Math.abs(ph.left - cr.left) > 1.5 || Math.abs(ph.top - cr.top) > 1.5 || Math.abs(ph.bottom - cr.bottom) > 1.5) out.push("橫排精選的照片沒有貼齊卡片");
+        if (R(c.querySelector(".ig-cap")).left < ph.right || R(c.querySelector(".ig-head")).left < ph.right || R(acts).left < ph.right) out.push("橫排精選的文字跟照片疊在一起");
+      } else if (Math.abs(ph.left - cr.left) > 1.5 || Math.abs(ph.right - cr.right) > 1.5) out.push("IG 照片沒有跟貼文框一樣寬");
       const dots = c.querySelectorAll(".ig-dots i").length, sl = c.querySelectorAll(".ig-sl").length;
       if (sl > 1 && dots !== sl) out.push(`IG 圓點數（${dots}）跟照片張數（${sl}）不一樣`);
       for (const t of c.querySelectorAll(".ig-tag, .ig-cnt, .badge")) { const r = R(t); if (!t.closest(".ig-sl:not(:first-child)") && (r.left < ph.left - 1 || r.right > ph.right + 1)) out.push(`IG 照片上的字超出照片：${t.textContent.trim().slice(0, 10)}`); }
@@ -554,6 +563,11 @@ try {
         if (tk) { const e = [...tk.querySelectorAll(".tk-end")].map(R), pl = R(tk.querySelector(".tk-plane")), pr = R(tk.querySelector(".tk-p strong"));
           if (e[0].right > pl.left || e[1].left < pl.right || e[1].right > pr.left) out.push("日曆上方的登機證文字重疊"); }
         // 「訂最便宜」那排固定在面板底部：一打開就看得到
+        for (const e of document.querySelectorAll("#sheet .cur")) { // 「NT$」和後面的數字不能疊在一起
+          const nx = e.nextSibling; if (!e.offsetWidth || !nx || !nx.textContent.trim()) continue;
+          const r = document.createRange(); r.selectNodeContents(nx);
+          if (r.getBoundingClientRect().left < e.getBoundingClientRect().right - 1) { out.push(`「NT$」跟數字疊在一起：${e.parentElement.outerHTML.slice(0, 80)}`); break; }
+        }
         const st = document.querySelector("#sheet .sh-sticky");
         if (!st) out.push("價格日曆沒有固定在底部的訂票按鈕");
         else { const a = R(st), pp = R(panel); if (Math.abs(a.bottom - Math.min(pp.bottom, innerHeight)) > 2) out.push(`訂票按鈕沒有固定在面板底部（${Math.round(a.bottom)} vs ${Math.round(pp.bottom)}）`); }

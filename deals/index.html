@@ -36,11 +36,14 @@
      大字、留白）、Google Flights（乾淨的篩選膠囊、價格顏色）
      ===================================================================== */
   :root{
-    --navy:#0B2340; --navy-2:#13335C; --yellow:#FFC72C; --gold:#946200; --red:#E11D48;
-    --bg:#F5F3EE; --card:#FFFFFF; --ink:#111827; --ink-2:#374151; --muted:#646B78; --faint:#9CA3AF;
-    --line:#E5E7EB; --soft:#F3F4F6; --blue:#2563EB; --green:#0E7A4F;
-    --r-lg:20px; --r:16px;
-    --shadow:0 1px 2px rgba(17,24,39,.05),0 4px 14px rgba(17,24,39,.06);
+    /* 顏色各管一件事：深藍＝字與主要按鈕、克萊茵藍＝可以點、黃＝品牌與精選、綠＝便宜、紅＝活動與收藏 */
+    --navy:#0B2340; --navy-2:#13335C; --yellow:#FFC72C; --gold:#8A6100; --red:#C9364F;
+    --bg:#F5F7FA; --card:#FFFFFF; --ink:#142236; --ink-2:#3B495C; --muted:#5F6C7D; --faint:#97A3B2;
+    --line:#E4E9EF; --soft:#EFF2F6; --klein:#002FA7; --blue:var(--klein); --green:#0C6B45; --green-bg:#E2F3EA;
+    --r-lg:22px; --r:18px; --r-sm:12px;
+    /* 陰影帶一點深藍、散得開，卡片像浮在紙上 */
+    --shadow:0 1px 2px rgba(11,35,64,.04),0 10px 28px -12px rgba(11,35,64,.14);
+    --shadow-up:0 2px 4px rgba(11,35,64,.05),0 20px 44px -16px rgba(11,35,64,.22);
     /* 英文與數字用 Plus Jakarta Sans（價格更俐落），中文自動落到 Noto Sans TC */
     --font:"Plus Jakarta Sans","Noto Sans TC",-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;
   }
@@ -50,52 +53,47 @@
   body{overflow-x:hidden;isolation:isolate}
   /* 背景裝飾層 */
   .bgdeco{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-  .bgdeco .blob{position:absolute;border-radius:50%;width:70vmax;height:70vmax;will-change:transform}
-  .bgdeco .b1{left:-28vmax;top:-30vmax;background:radial-gradient(circle,rgba(37,99,235,.16),rgba(37,99,235,0) 62%)}
-  .bgdeco .b2{right:-30vmax;top:-18vmax;background:radial-gradient(circle,rgba(255,176,32,.20),rgba(255,176,32,0) 62%)}
-  .bgdeco .b3{left:20vmax;bottom:-42vmax;background:radial-gradient(circle,rgba(225,29,72,.10),rgba(124,58,237,.05) 40%,rgba(124,58,237,0) 64%)}
+  .bgdeco .blob{position:absolute;border-radius:50%;width:80vmax;height:56vmax;will-change:transform}
+  .bgdeco .b1{left:-30vmax;top:-30vmax;background:radial-gradient(closest-side,rgba(120,160,225,.26),rgba(120,160,225,0))}
+  .bgdeco .b2{right:-34vmax;top:-32vmax;background:radial-gradient(closest-side,rgba(255,214,140,.24),rgba(255,214,140,0))}
   .anim .bgdeco .b1{animation:drift1 38s ease-in-out infinite alternate}
   .anim .bgdeco .b2{animation:drift2 46s ease-in-out infinite alternate}
-  .anim .bgdeco .b3{animation:drift1 52s ease-in-out infinite alternate-reverse}
   @keyframes drift1{to{transform:translate(12vmax,8vmax) scale(1.08)}}
   @keyframes drift2{to{transform:translate(-10vmax,10vmax) scale(.94)}}
-  .bgdeco .routes{position:absolute;inset:0;width:100%;height:100%}
-  .bgdeco .routes{transform:translateZ(0)} /* 自己一層，捲動時不重畫 */
-  /* 背景質感：暖白底＋左上淡藍、右上淡金的光暈＋很細的顆粒（固定不動，畫在內容下面） */
-  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-    background:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-      radial-gradient(70vmax 50vmax at 0% 0%,rgba(37,99,235,.09),transparent 70%),
-      radial-gradient(60vmax 45vmax at 100% 8%,rgba(255,199,44,.14),transparent 70%),
-      radial-gradient(70vmax 50vmax at 50% 110%,rgba(225,29,72,.05),transparent 70%)}
   a{color:inherit}
   button{font:inherit;color:inherit;cursor:pointer}
   img{display:block}
   .wrap{max-width:1160px;margin:0 auto;padding:0 16px}
+  :focus-visible{outline:2.5px solid rgba(0,47,167,.55);outline-offset:2px}
   .hidden{display:none !important}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-  .ic{width:1.15em;height:1.15em;flex:0 0 auto;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .ic{width:1.15em;height:1.15em;flex:0 0 auto;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
   .ic.f{fill:currentColor;stroke:none}
-  .ic.gold{color:#F5A700}
+  .ic.gold{color:#E8A400}
+  /* 文案裡的小圖示、國旗、日期 */
+  .ev-ic,.go-ic{width:1.15em;height:1.15em;vertical-align:-.22em;margin-right:3px}
+  .go-ic{color:var(--faint);margin:0 3px 0 0}
+  .nb{white-space:nowrap}
+  .wk{margin-left:1px;font-size:.86em;font-weight:500;opacity:.72}
   /* 價格數字等寬，排起來整齊 */
   strong,.month .p,.price,.rr-go,.pz{font-variant-numeric:tabular-nums}
 
   /* ---------- 頂部：白色、品牌字＋黃色螢光筆 ---------- */
   .brandbar{background:#fff;color:var(--navy)}
   .brandbar .wrap{display:flex;align-items:center;justify-content:space-between;height:52px}
-  .brand{flex:0 0 auto;font-weight:900;font-size:18px;letter-spacing:.4px;white-space:nowrap}
-  .brand b{font-weight:900;background:linear-gradient(transparent 58%,#FFE27A 58%,#FFE27A 92%,transparent 92%);padding:0 2px}
-  .brand-tag{font-size:12.5px;color:var(--muted);white-space:nowrap;margin-left:12px;min-width:0;overflow:hidden;text-overflow:ellipsis}
-  .brand-tag b{color:var(--ink);font-weight:900}
+  .brand{flex:0 0 auto;font-weight:800;font-size:17px;letter-spacing:.2px;white-space:nowrap}
+  .brand b{font-weight:700;letter-spacing:.6px;margin-left:3px;background:linear-gradient(transparent 64%,rgba(255,199,44,.55) 64% 92%,transparent 92%);padding:0 2px}
+  .brand-tag{font-size:13px;color:var(--muted);white-space:nowrap;margin-left:12px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .brand-tag b{color:var(--ink);font-weight:700}
   @media (max-width:419px){ .brand-tag .bt-l{display:none} }
   @media (max-width:329px){ .brand-tag{display:none} }
-  .tabbar{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:saturate(1.6) blur(14px);
-    -webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid rgba(17,24,39,.07)}
+  .tabbar{position:sticky;top:0;z-index:30;display:flow-root;background:rgba(255,255,255,.9);backdrop-filter:saturate(1.6) blur(14px);
+    -webkit-backdrop-filter:saturate(1.6) blur(14px);border-bottom:1px solid rgba(11,35,64,.07)}
   /* Apple 分段切換：灰色軌道、白色滑塊 */
-  .tabs{display:flex;gap:2px;background:#EEF0F3;border-radius:14px;padding:3px;margin:8px auto;max-width:520px}
+  .tabs{display:flex;gap:2px;background:#E9EDF3;border-radius:14px;padding:3px;margin:6px auto 8px;max-width:520px}
   .tabs button{flex:1 1 0;min-width:0;border:0;background:transparent;border-radius:11px;height:38px;padding:0 6px;color:var(--ink-2);
     font-weight:700;font-size:15px;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .2s, box-shadow .2s, color .2s}
-  .tabs button[aria-selected="true"]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(17,24,39,.12),0 1px 1px rgba(17,24,39,.04)}
+  .tabs button[aria-selected="true"]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(11,35,64,.12),0 1px 1px rgba(11,35,64,.04)}
   .tabs .ic{width:18px;height:18px}
 
   /* ---------- 大圖：圓角卡片 ---------- */
@@ -113,16 +111,16 @@
     linear-gradient(180deg,rgba(5,12,24,.45) 0%,rgba(5,12,24,0) 28%,rgba(5,12,24,0) 45%,rgba(5,12,24,.78) 100%)}
   .slide .in{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:16px 0 22px}
   .slide .in .wrap{width:100%;padding:0 20px}
-  .eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;letter-spacing:.3px;
+  .eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;letter-spacing:.3px;
     background:rgba(255,255,255,.18);padding:6px 11px;border-radius:999px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
   .eyebrow .ic{width:14px;height:14px}
   .eyebrow{max-width:100%;min-width:0}
   .eyebrow .eb-t{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .hero h2{font-size:44px;line-height:1.02;margin:0 0 4px;font-weight:900;letter-spacing:.5px;text-shadow:0 2px 16px rgba(0,0,0,.3)}
+  .hero h2{font-size:44px;line-height:1.02;margin:0 0 4px;font-weight:900;letter-spacing:1px;text-shadow:0 2px 20px rgba(5,12,24,.35)}
   @media (min-width:760px){ .hero h2{font-size:64px} }
   .hero .lm{font-size:15px;opacity:.95;text-shadow:0 1px 8px rgba(0,0,0,.4)}
   /* 登機證卡片（毛玻璃＋兩側半圓缺口＋撕線） */
-  .pass{--tear:66px;display:block;margin-top:10px;max-width:440px;color:#fff;text-decoration:none;border-radius:18px;
+  .pass{--tear:66px;display:block;margin-top:14px;max-width:440px;color:#fff;text-decoration:none;border-radius:18px;
     background:rgba(255,255,255,.14);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);
     -webkit-mask:radial-gradient(circle 9px at 0 var(--tear),#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 9px at 100% var(--tear),#0000 98%,#000) right/51% 100% no-repeat;
@@ -138,18 +136,18 @@
   .pr-mid{position:relative;flex:1 1 auto;display:flex;align-items:center;gap:6px;min-width:0;padding-bottom:14px}
   .pr-line{flex:1 1 auto;height:0;border-top:1.5px dotted rgba(255,255,255,.6)}
   .pr-plane{width:18px;height:18px;color:var(--yellow);transform:rotate(90deg)}
-  .pr-mid small{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font-size:11.5px;opacity:.9;white-space:nowrap}
+  .pr-mid small{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font-size:12px;opacity:.9;white-space:nowrap}
   .pass-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:10px 16px 12px}
-  .pf-d{display:flex;flex-direction:column;gap:2px;font-size:13.5px;font-weight:700;white-space:nowrap}
-  .pf-d small{font-size:11px;font-weight:600;opacity:.75;margin-right:6px}
+  .pf-d{display:flex;flex-direction:column;gap:2px;font-size:13px;font-weight:700;white-space:nowrap}
+  .pf-d small{font-size:11px;font-weight:500;opacity:.75;margin-right:6px}
   .pf-p{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;white-space:nowrap}
   .pf-p small{font-size:11px;opacity:.8}
   .pf-p strong{font-size:30px;font-weight:800;color:var(--yellow);letter-spacing:-.5px;text-shadow:0 2px 12px rgba(0,0,0,.25)}
   .pf-p strong .cur{font-size:.5em;margin-right:2px;font-weight:700}
-  .pf-p em{font-style:normal;font-size:12.5px;font-weight:700;margin-top:3px;display:inline-flex;align-items:center;gap:3px}
+  .pf-p em{font-style:normal;font-size:13px;font-weight:700;margin-top:3px;display:inline-flex;align-items:center;gap:3px}
   .pf-p em .ic{width:14px;height:14px}
   .hero-cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;height:46px;padding:0 22px;
-    background:#fff;color:var(--navy);font-weight:800;font-size:15.5px;border-radius:999px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+    background:#fff;color:var(--navy);font-weight:700;font-size:15px;border-radius:999px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.22)}
   .hero-cta .ic{width:18px;height:18px;stroke-width:2.4}
   .hero-dots{position:absolute;right:18px;top:24px;display:flex;gap:6px;z-index:3}
   /* ---------- 大圖 3D 卡片輪播（#hero 有多張時加 .cf） ---------- */
@@ -162,7 +160,7 @@
   .slide > .s3d{position:absolute;inset:0;overflow:hidden}
   .cf .slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;overflow:visible}
   .cf .s3d{border-radius:var(--r-lg);background-color:var(--navy);
-    box-shadow:0 22px 40px -14px rgba(11,35,64,.55),0 6px 14px -6px rgba(11,35,64,.25);transform-origin:50% 50%}
+    box-shadow:0 14px 28px -12px rgba(11,35,64,.42),0 4px 10px -4px rgba(11,35,64,.18);transform-origin:50% 50%}
   .cf .s3d::after{content:"";position:absolute;inset:0;background:#0B2340;opacity:var(--dim,0);pointer-events:none;z-index:5;border-radius:inherit}
   .cf .slide .in .wrap{padding:0 16px}
   .hero.cf .slide .in .wrap:first-child{padding-right:16px}
@@ -186,7 +184,7 @@
   /* ---------- 照片（卡片、磚塊共用） ---------- */
   .ph{position:relative;display:block;overflow:hidden;background:var(--g,linear-gradient(135deg,#1E3A8A,#0EA5E9));text-decoration:none;color:#fff}
   /* 照片還沒出來（或抓不到）時：國家漸層＋淡淡的點陣與大飛機＋地標名稱，看起來是刻意的設計 */
-  .ph .fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;
+  .ph .fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;
     font-size:21px;letter-spacing:3px;color:rgba(255,255,255,.62);text-align:center;padding:0 16px;text-shadow:0 1px 8px rgba(0,0,0,.15);
     background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='rgba(255,255,255,0.14)' d='M12 2c.83 0 1.5.9 1.5 2v4.6l7.5 4.3v2.2l-7.5-2.3v4.4l2.2 1.6V21L12 19.9 8.3 21v-2.2l2.2-1.6v-4.4L3 15.1v-2.2l7.5-4.3V4c0-1.1.67-2 1.5-2z' transform='rotate(45 12 12)'/%3E%3C/svg%3E") no-repeat right -8% bottom -18%/58% auto,
                radial-gradient(rgba(255,255,255,.13) 1px,transparent 1.3px) 0 0/16px 16px}
@@ -204,13 +202,14 @@
   .s3d.ph:has(> .bgimg:not(.ok)) > .fb, .slide.ph:has(> .bgimg:not(.ok)) > .fb, .sh-head.ph:has(> .bgimg:not(.ok)) > .fb, .win.ph:has(> .bgimg:not(.ok)) > .fb{background-image:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.09) 50%,rgba(255,255,255,0) 70%)}
 
   /* ---------- 區塊標題 ---------- */
-  h2.sec{font-size:22px;margin:30px 0 2px;line-height:1.3;font-weight:800;letter-spacing:.2px;text-wrap:balance;word-break:keep-all}
+  h2.sec{font-size:22px;margin:36px 0 12px;line-height:1.3;font-weight:700;letter-spacing:.6px;color:var(--navy);text-wrap:balance;word-break:keep-all}
   @media (min-width:760px){ h2.sec{font-size:26px} }
-  .sub{color:var(--muted);font-size:14px;margin:0 0 14px;text-wrap:balance}
+  h2.sec + .sub, h2.sec + .meta-row{margin-top:-8px}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 16px;text-wrap:balance}
   .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
   .sec-head > div{min-width:0}
   .lucky{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border:1px solid var(--line);border-radius:999px;
-    background:#fff;color:var(--ink);font-weight:700;font-size:14px;margin-bottom:14px;box-shadow:0 1px 2px rgba(17,24,39,.05)}
+    background:#fff;color:var(--ink);font-weight:700;font-size:14px;margin-bottom:14px;box-shadow:0 1px 2px rgba(11,35,64,.05)}
   .lucky .ic{width:17px;height:17px;color:var(--gold)}
 
   /* ---------- 想去哪？（Airbnb 分類：照片在上、字在下） ---------- */
@@ -226,7 +225,7 @@
   .tile .ph{position:relative;display:block;width:100%;height:100%;border-radius:999px;box-shadow:0 0 0 3px var(--bg)}
   .tile .ph .shade,.tile .ph .fb{display:none}
   .tile .t{display:block;width:100%;padding:0}
-  .tile .t b{display:block;font-size:14.5px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile .t b{display:block;font-size:14px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tile .t span{display:block;font-size:12px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tile.nop .t span{color:var(--muted)}
   .tile.nop .ph{filter:saturate(.55)}
@@ -246,14 +245,14 @@
   .finder .f-mark{position:absolute;right:-26px;top:-30px;width:170px;height:170px;fill:var(--navy);opacity:.045;transform:rotate(35deg);pointer-events:none}
   .finder h2.sec{margin-top:0}
   .finder .sub{margin-bottom:0}
-  .finder .panel{margin-top:14px;padding-top:8px;border-top:1px solid rgba(17,24,39,.07)}
+  .finder .panel{margin-top:14px;padding-top:8px;border-top:1px solid rgba(11,35,64,.07)}
   .finder .chip{background:#F4F5F7;border-color:transparent}
   .finder .seg{background:#ECEEF2}
   @media (min-width:760px){
     .finder{padding:26px 28px 16px}
   }
   /* ---------- 選機票（克萊茵藍＝選到的；一條線連起選到的） ---------- */
-  :root{--klein:#002FA7;--klein-bg:rgba(0,47,167,.11);--klein-line:rgba(0,47,167,.6);--labw:66px}
+  :root{--klein-bg:rgba(0,47,167,.07);--klein-line:rgba(0,47,167,.5);--labw:66px}
   @media (min-width:760px){ :root{--labw:112px} }
   .tree{position:relative;display:block;width:100%;margin-top:6px}
   .finder .tree.panel{display:block}
@@ -264,34 +263,34 @@
   .trow + .trow{margin-top:44px}
   @media (min-width:760px){ .trow + .trow{margin-top:54px} }
   /* 每排左邊的問題：粗體、底下一小段克萊茵藍 */
-  .t-lab{position:relative;font-size:15.5px;font-weight:900;color:var(--navy);letter-spacing:.6px;white-space:nowrap;line-height:1.2}
+  .t-lab{position:relative;font-size:15px;font-weight:700;color:var(--navy);letter-spacing:.6px;white-space:nowrap;line-height:1.2}
   .t-lab:not(:empty)::after{content:"";display:block;width:20px;height:3px;border-radius:2px;margin-top:6px;background:linear-gradient(90deg,var(--klein),#4F7BFF)}
   @media (min-width:760px){ .t-lab{font-size:19px} }
-  .t-lab small{display:block;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:2px}
-  .t-lab.sm{font-size:13.5px}
+  .t-lab small{display:block;font-size:11px;font-weight:500;color:var(--muted);letter-spacing:0;margin-top:2px}
+  .t-lab.sm{font-size:13px}
   .t-lab.sm::after{display:none}
   .t-opts{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:8px}
   @media (min-width:760px){ .t-opts{gap:14px} }
   .t-trip .t-opts{display:flex;justify-content:center}
-  .tree button.t-all, .tree button.t-kid{position:relative;border:1.5px solid transparent;background:#F2F4F7;color:var(--ink-2);font-weight:800;
+  .tree button.t-all, .tree button.t-kid{position:relative;border:1.5px solid transparent;background:#fff;color:var(--ink-2);font-weight:700;
     border-radius:12px;min-height:46px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;
-    width:100%;min-width:0;text-align:center;font-size:14.5px}
+    width:100%;min-width:0;text-align:center;font-size:14px}
   .tree button.t-all{border-style:dashed;border-color:#C9CFD9}
-  .t-kid .m, .t-all .m{font-size:14.5px;font-weight:800;white-space:nowrap}
+  .t-kid .m, .t-all .m{font-size:14px;font-weight:700;white-space:nowrap}
   .t-kid .m small{font-size:10.5px;font-weight:700;margin-right:2px;color:var(--muted)}
-  .t-kid .p, .t-all small{font-size:11.5px;font-weight:700;color:var(--ink-2);margin-top:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .t-kid .p, .t-all small{font-size:12px;font-weight:700;color:var(--ink-2);margin-top:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
   .t-kid .p .cur, .t-all small .cur{font-size:.85em;font-weight:700}
-  .t-kid .p.none{color:var(--muted);font-weight:600}
+  .t-kid .p.none{color:var(--muted);font-weight:500}
   .t-kid.best .p{color:var(--green)}
   .t-all small .qi{font-style:normal}
   @media (max-width:479px){ .t-kid .p .cur, .t-all small .cur, .t-all small .qi{display:none} .t-kid .m small{display:block;margin:0 0 1px;font-size:9.5px} }
-  @media (min-width:760px){ .tree button.t-all, .tree button.t-kid{min-height:54px;font-size:15.5px} .t-kid .m, .t-all .m{font-size:16px} .t-kid .p, .t-all small{font-size:12.5px} }
+  @media (min-width:760px){ .tree button.t-all, .tree button.t-kid{min-height:54px;font-size:15px} .t-kid .m, .t-all .m{font-size:16px} .t-kid .p, .t-all small{font-size:13px} }
   /* 選到的：克萊茵藍半透明覆蓋 */
   .tree button[aria-pressed="true"]{background:var(--klein-bg);border-color:var(--klein-line);border-style:solid;color:var(--klein);box-shadow:0 0 0 3px rgba(0,47,167,.07)}
   .tree button[aria-pressed="true"] small, .tree button[aria-pressed="true"] .p, .tree button[aria-pressed="true"] .m small{color:var(--klein)}
   /* 「全部」被選時，那排每顆淡淡上色（代表都算在內） */
   .t-lvl.all .t-kid{background:rgba(0,47,167,.05);color:#1E3A8A}
-  .t-extra{position:relative;z-index:1;width:100%;margin-top:28px;padding-top:16px;border-top:1px dashed rgba(17,24,39,.1);display:flex;flex-direction:column;align-items:center;gap:10px}
+  .t-extra{position:relative;z-index:1;width:100%;margin-top:28px;padding-top:16px;border-top:1px dashed rgba(11,35,64,.1);display:flex;flex-direction:column;align-items:center;gap:10px}
   .t-extra .t-lab small{display:inline;margin-left:6px}
   .t-extra .scroller{min-width:0;margin:0;padding:2px 0;flex-wrap:wrap;overflow:visible;row-gap:8px;justify-content:center} /* 條件不多，換行全部看得到、置中 */
   .tree .chip[aria-pressed="true"]{background:var(--klein-bg);border-color:var(--klein-line);color:var(--klein);box-shadow:none}
@@ -304,46 +303,46 @@
   @media (max-width:559px){ :root{--labw:24px} .trow{column-gap:8px} .t-opts{gap:5px}
     .trow .t-lab{writing-mode:vertical-rl;text-orientation:upright;justify-self:center;font-size:14px;letter-spacing:3px;line-height:1;padding-left:4px;border-left:3px solid var(--klein)}
     .trow .t-lab:not(:empty)::after{display:none}
-    .tree button.t-kid, .tree button.t-all{font-size:13.5px;padding:6px 1px;min-height:48px} .t-kid .m, .t-all .m{font-size:13.5px} .t-kid .p, .t-all small{font-size:10.5px} }
-  @media (max-width:359px){ :root{--labw:20px} .trow{column-gap:5px} .t-opts{gap:4px} .trow .t-lab{font-size:13px;letter-spacing:2px} .t-kid .m, .t-all .m{font-size:12.5px} .t-kid .p, .t-all small{font-size:9.5px} }
+    .tree button.t-kid, .tree button.t-all{font-size:13px;padding:6px 1px;min-height:48px} .t-kid .m, .t-all .m{font-size:13px} .t-kid .p, .t-all small{font-size:10.5px} }
+  @media (max-width:359px){ :root{--labw:20px} .trow{column-gap:5px} .t-opts{gap:4px} .trow .t-lab{font-size:13px;letter-spacing:2px} .t-kid .m, .t-all .m{font-size:13px} .t-kid .p, .t-all small{font-size:9.5px} }
   /* ---------- 限時動態（最上面） ---------- */
   .stories-wrap{padding-top:10px;position:relative}
   /* 還能往哪邊滑：靠邊被切掉一大半的那顆變淡（syncStories 算），不是硬切一刀。
      不用 mask-image：mask 會讓瀏覽器把右邊還沒滑到的照片當成看不到，延遲載入就不先抓了 */
   /* 電腦（滑鼠）：左右箭頭，一次滑一頁 */
   .st-nav{display:none;position:absolute;top:38px;z-index:3;width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);
-    align-items:center;justify-content:center;padding:0;box-shadow:0 4px 14px rgba(17,24,39,.14);cursor:pointer;transition:transform .15s ease, box-shadow .15s ease}
+    align-items:center;justify-content:center;padding:0;box-shadow:0 4px 14px rgba(11,35,64,.14);cursor:pointer;transition:transform .15s ease, box-shadow .15s ease}
   .st-nav svg{width:16px;height:16px}
   .st-nav.prev{left:6px} .st-nav.next{right:6px}
-  .st-nav:hover{transform:scale(1.08);box-shadow:0 6px 18px rgba(17,24,39,.2)}
+  .st-nav:hover{transform:scale(1.08);box-shadow:0 6px 18px rgba(11,35,64,.2)}
   @media (hover:hover) and (min-width:760px){ .stories-wrap.more-l .st-nav.prev, .stories-wrap.more-r .st-nav.next{display:flex} }
   .stories{justify-content:flex-start !important;overflow-x:auto !important;margin:0 -16px !important;padding:4px 16px 2px !important;gap:14px}
   @media (min-width:760px){ .stories{gap:18px} .stories .tile{flex:0 0 84px;max-width:none} .stories .ring{width:84px;height:84px} }
   .tile-set .all-ph{background:radial-gradient(circle at 65% 35%,#1B4A85,#0B2340 70%)}
   .tile-set .all-ph .ic{transform:none;width:44%;height:44%;color:#fff}
   .tile-set .ring{position:relative;background:linear-gradient(135deg,#002FA7,#4F7BFF)}
-  .set-n{position:absolute;right:-2px;top:-2px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:var(--klein);color:#fff;font-size:12px;font-style:normal;font-weight:800;
+  .set-n{position:absolute;right:-2px;top:-2px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:var(--klein);color:#fff;font-size:12px;font-style:normal;font-weight:700;
     display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
   /* 綠框＝極力推薦、紅框＝普通偏便宜 */
   .ring.go, .ring.ok{position:relative;isolation:isolate;background:transparent;padding:4px}
-  .ring.go .ph, .ring.ok .ph{box-shadow:0 0 0 2.5px var(--bg)} /* 照片外一圈白，再外面一圈綠／紅 */
+  .ring.go .ph, .ring.ok .ph{box-shadow:0 0 0 2px #fff} /* 照片外一圈白，再外面一圈綠／紅 */
   .ring.go::before, .ring.ok::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit}
-  .ring.go::before{background:conic-gradient(from 200deg,#15803D,#22C55E,#86EFAC,#22C55E,#15803D)}
-  .ring.ok::before{background:conic-gradient(from 200deg,#B91C1C,#EF4444,#FCA5A5,#EF4444,#B91C1C)}
+  .ring.go::before{background:conic-gradient(from 200deg,#0E7A4F,#27A56C,#A6DEC0,#27A56C,#0E7A4F)}
+  .ring.ok::before{background:conic-gradient(from 200deg,#C9364F,#E3667A,#F6C3CB,#E3667A,#C9364F)}
   .anim .ring.go::before{animation:spin 6s linear infinite}
-  .st-legend{display:flex;justify-content:flex-end;gap:14px;margin:6px 0 0;font-size:12px;color:var(--muted);font-weight:600}
+  .st-legend{display:flex;justify-content:flex-end;gap:14px;margin:6px 0 0;font-size:12px;color:var(--muted);font-weight:500}
   .st-legend span{display:inline-flex;align-items:center;gap:5px}
-  .st-legend i{width:10px;height:10px;border-radius:50%;border:2.5px solid}
-  .st-legend i.go{border-color:#22C55E} .st-legend i.ok{border-color:#EF4444}
-  .st-skel .ring{background:#E4E7EC} .st-skel .t b{height:12px;width:48px;margin:2px auto;background:#E4E7EC;border-radius:6px} .st-skel .t span{height:10px;width:40px;margin:4px auto 0;background:#ECEEF1;border-radius:6px}
-  .st-empty{flex:0 0 auto;align-self:center;margin:0;font-size:13.5px;color:var(--muted);white-space:nowrap}
+  .st-legend i{width:9px;height:9px;border-radius:50%;border:2px solid}
+  .st-legend i.go{border-color:#27A56C} .st-legend i.ok{border-color:#E3667A}
+  .st-skel .ring{background:#E3E8EF} .st-skel .t b{height:12px;width:48px;margin:2px auto;background:#E3E8EF;border-radius:6px} .st-skel .t span{height:10px;width:40px;margin:4px auto 0;background:#E9EDF2;border-radius:6px}
+  .st-empty{flex:0 0 auto;align-self:center;margin:0;font-size:13px;color:var(--muted);white-space:nowrap}
   .stories + .st-legend + .hero, .stories-wrap + .hero{margin-top:6px}
   /* 找機票卡片：條件摘要（點了開設定）＋幫我選 */
   .f-sum{position:relative;z-index:1;display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:10px 12px;border:1.5px solid rgba(0,47,167,.18);border-radius:14px;
     background:rgba(0,47,167,.04);color:var(--klein);text-align:left;font-weight:700}
   .f-sum > .ic{width:18px;height:18px;flex:0 0 auto}
   .fs-chips{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;gap:6px}
-  .fs-chips i{font-style:normal;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--klein-bg);color:var(--klein);white-space:nowrap}
+  .fs-chips i{font-style:normal;font-size:13px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--klein-bg);color:var(--klein);white-space:nowrap}
   .f-sum b{flex:0 0 auto;font-size:13px;padding:6px 12px;border-radius:999px;background:var(--klein);color:#fff}
   .f-lucky{position:absolute;right:16px;top:20px;z-index:2}
   .finder #listTop{padding-right:112px}
@@ -353,12 +352,12 @@
   #countries .cur{display:none} /* 七個國家一排，價格只放數字 */
   @media (min-width:760px){ .set-panel{--labw:96px} }
   .set-head{padding:22px 20px 6px}
-  .set-head h3{margin:0;font-size:22px;font-weight:900;color:var(--navy)}
+  .set-head h3{margin:0;font-size:22px;font-weight:700;color:var(--navy)}
   .set-head p{margin:4px 0 0;font-size:13px;color:var(--muted)}
   .set-panel .tree{padding:18px 16px 4px;max-width:720px;margin:0 auto}
   @media (min-width:760px){ .set-panel .tree{padding:22px 28px 8px} .set-head{padding:26px 28px 6px} }
-  .set-foot{position:sticky;bottom:0;z-index:3;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(245,243,238,0),var(--bg) 28%)}
-  .set-foot .cta{flex:1 1 auto;border:0;font-size:15.5px}
+  .set-foot{position:sticky;bottom:0;z-index:3;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(245,247,250,0),var(--bg) 28%)}
+  .set-foot .cta{flex:1 1 auto;border:0;font-size:15px}
   .set-foot .btn2{flex:0 0 auto}
   /* ---------- 「航線」圈圈：極簡奶油白＋繞著轉的小粒子 ---------- */
   .stories{padding-top:12px !important}
@@ -376,29 +375,28 @@
   /* ---------- 雷達最下面：滑到底了的「幫我選」卡片 ---------- */
   .lucky-card{position:relative;display:flex;align-items:center;gap:14px;margin:26px auto 0;max-width:560px;padding:16px 16px;border-radius:20px;
     background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.18);color:#fff}
-  .lc-art{flex:0 0 46px;height:46px;border-radius:14px;background:radial-gradient(circle at 30% 30%,#FFD66B,#FF8A00);box-shadow:0 8px 20px -6px rgba(255,138,0,.6);position:relative}
-  .lc-art::before,.lc-art::after{content:"";position:absolute;width:8px;height:8px;border-radius:50%;background:#0B2340}
-  .lc-art::before{left:11px;top:11px} .lc-art::after{right:11px;bottom:11px;box-shadow:-13px -13px 0 #0B2340,-13px 0 0 #0B2340,0 -13px 0 #0B2340}
+  .lc-art{flex:0 0 46px;width:46px;height:46px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
   .anim .lc-art{animation:wig 4s ease-in-out 1s infinite}
   .lc-txt{flex:1 1 auto;min-width:0;line-height:1.35}
-  .lc-txt b{display:block;font-size:16px;font-weight:900}
-  .lc-txt span{display:block;font-size:14.5px;color:#C9D6EA;font-weight:600}
-  .lucky-card .lucky{flex:0 0 auto;background:var(--yellow);border-color:var(--yellow);color:#0B2340;font-weight:800;height:42px;padding:0 16px}
+  .lc-txt b{display:block;font-size:16px;font-weight:700}
+  .lc-txt span{display:block;font-size:14px;color:#C9D6EA;font-weight:500}
+  .lucky-card .lucky{flex:0 0 auto;margin:0;background:var(--yellow);border-color:var(--yellow);color:#0B2340;font-weight:700;height:42px;padding:0 16px}
   .lucky-card .lucky .ic{color:#0B2340}
   .band.no-radar h2.sec, .band.no-radar #radarSub, .band.no-radar .rbud, .band.no-radar .radar-wrap{display:none}
   .list-top{height:6px}
   /* ---------- 價格日曆：資訊清單（左標題、右內容） ---------- */
-  .info{margin:0 0 4px;padding:6px 14px;border-radius:16px;background:#fff;border:1px solid var(--line)}
-  .info .ir{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px dashed rgba(17,24,39,.08)}
+  .info{margin:0 0 4px;padding:6px 16px;border-radius:var(--r);background:#fff;box-shadow:0 0 0 1px rgba(11,35,64,.05)}
+  .info .ir{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid rgba(11,35,64,.06)}
   .info .ir:last-child{border-bottom:0}
-  .info dt{font-size:13px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .info dt{font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
   .info dd{margin:0;font-size:15px;font-weight:700;color:var(--ink);min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
   .info dd .ic{width:16px;height:16px;color:var(--gold)}
-  .info dd small{font-size:12px;font-weight:600;color:var(--muted)}
-  .flag{font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif;font-size:18px;line-height:1}
-  .fx-box{display:inline-flex;align-items:center;padding:2px 10px;border:1.5px solid var(--klein-line);border-radius:8px;color:var(--klein);font-weight:800;font-variant-numeric:tabular-nums;background:var(--klein-bg)}
+  .info dd small{font-size:12px;font-weight:500;color:var(--muted)}
+  .flag{display:inline-block;width:20px;height:13.33px;vertical-align:-.12em;border-radius:3px;box-shadow:0 0 0 .75px rgba(11,35,64,.16)}
+  .fx-box{display:inline-flex;align-items:center;padding:2px 10px;border:1.5px solid var(--klein-line);border-radius:8px;color:var(--klein);font-weight:700;font-variant-numeric:tabular-nums;background:var(--klein-bg)}
   .costs{margin-top:10px}
   .costs .ir dd{font-size:16px}
+  .costs dd > .cur{margin-right:-4px}
   .costs .ir.sum dd{font-size:19px;color:var(--navy)}
   .costs .ir.sum dt{color:var(--ink)}
   .costs .ir.sum .sv{background:linear-gradient(transparent 60%,rgba(255,199,44,.5) 60%);width:max-content}
@@ -408,13 +406,13 @@
   .ft-routes{margin-top:14px}
   .ft-routes b{display:block;font-size:13px;margin-bottom:6px;color:var(--ink)}
   .ft-routes ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 8px}
-  .ft-routes a{display:inline-block;font-size:12.5px;color:var(--ink-2);text-decoration:none;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--line)}
-  .ft-routes a:hover{border-color:#C7D2FE;color:var(--blue)}
+  .ft-routes a{display:inline-block;font-size:13px;color:var(--ink-2);text-decoration:none;padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--line)}
+  .ft-routes a:hover{border-color:#B9C8EC;color:var(--blue)}
   .ft-routes a[aria-current]{background:var(--navy);color:#fff;border-color:var(--navy)}
   /* 各航線頁的說明（只有 r/… 頁面有） */
-  .seo-route{margin-top:36px;padding:22px 18px;border-radius:var(--r-lg);background:#fff;border:1px solid var(--line);line-height:1.75;color:var(--ink-2);font-size:14.5px}
-  .seo-route h1{margin:0 0 6px;font-size:22px;line-height:1.35;color:var(--ink);font-weight:900}
-  .seo-route h2{margin:22px 0 6px;font-size:17px;color:var(--ink);font-weight:800}
+  .seo-route{margin-top:36px;padding:22px 18px;border-radius:var(--r-lg);background:#fff;border:1px solid var(--line);line-height:1.75;color:var(--ink-2);font-size:14px}
+  .seo-route h1{margin:0 0 6px;font-size:22px;line-height:1.35;color:var(--ink);font-weight:700}
+  .seo-route h2{margin:22px 0 6px;font-size:17px;color:var(--ink);font-weight:700}
   .seo-route p{margin:6px 0}
   .seo-route ul{margin:6px 0;padding-left:20px}
   .seo-route dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin:10px 0}
@@ -423,51 +421,51 @@
   .seo-now .ic{flex:0 0 auto;width:16px;height:16px;margin-top:5px}
   .seo-t{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px}
   .seo-t th, .seo-t td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
-  .seo-t th{font-size:12.5px;color:var(--muted)}
-  .seo-t small{margin-left:6px;font-size:11.5px;color:var(--muted)}
+  .seo-t th{font-size:13px;color:var(--muted)}
+  .seo-t small{margin-left:6px;font-size:12px;color:var(--muted)}
   .seo-open{margin-top:12px;border:0;width:100%}
   .seo-ev b{color:var(--red);font-variant-numeric:tabular-nums}
   .seo-open .ic{width:18px;height:18px}
   .cost-note .ic{flex:0 0 auto;width:14px;height:14px}
   /* 託運行李：另購＝灰、已含＝綠 */
-  .bag-tag{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:999px;font-size:13px;font-weight:800}
+  .bag-tag{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:999px;font-size:13px;font-weight:700}
   .bag-tag .ic{width:14px;height:14px;color:currentColor !important}
-  .bag-tag.lcc{background:#F3F4F6;color:#4B5563} .bag-tag.fsc{background:#DCFCE7;color:#166534}
+  .bag-tag.lcc{background:var(--soft);color:var(--ink-2)} .bag-tag.fsc{background:var(--green-bg);color:var(--green)}
   /* 廉航 vs 傳統航空 */
   .vs{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
   .vs-c{display:flex;flex-direction:column;gap:2px;min-width:0;padding:12px 14px;border-radius:16px;background:#fff;border:1px solid var(--line);text-decoration:none;color:var(--ink)}
-  .vs-c small{font-size:12.5px;font-weight:700;color:var(--muted)}
-  .vs-c strong{font-size:20px;font-weight:900;line-height:1.2}
+  .vs-c small{font-size:13px;font-weight:700;color:var(--muted)}
+  .vs-c strong{font-size:20px;font-weight:800;line-height:1.2}
   .vs-c span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .vs-c em{font-style:normal;font-size:12px;font-weight:800;margin-top:4px;align-self:flex-start;padding:2px 8px;border-radius:999px}
-  .vs-c.lcc em{background:#F3F4F6;color:#4B5563} .vs-c.fsc em{background:#DCFCE7;color:#166534}
-  .vs-c:hover{border-color:#C7D2FE}
-  .vs-m{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:999px;background:var(--navy);color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px var(--bg)}
-  .vs-say{display:flex;align-items:flex-start;gap:6px;margin:8px 2px 0;font-size:13px;color:var(--ink-2);font-weight:600;line-height:1.5}
+  .vs-c em{font-style:normal;font-size:12px;font-weight:700;margin-top:4px;align-self:flex-start;padding:2px 8px;border-radius:999px}
+  .vs-c.lcc em{background:var(--soft);color:var(--ink-2)} .vs-c.fsc em{background:var(--green-bg);color:var(--green)}
+  .vs-c:hover{border-color:#B9C8EC}
+  .vs-m{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:999px;background:var(--navy);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px var(--bg)}
+  .vs-say{display:flex;align-items:flex-start;gap:6px;margin:8px 2px 0;font-size:13px;color:var(--ink-2);font-weight:500;line-height:1.5}
   .vs-say .ic{flex:0 0 auto;width:16px;height:16px;margin-top:2px;color:var(--gold)}
-  .sh-h{display:flex;align-items:baseline;gap:8px;margin:22px 0 10px;font-size:18px;font-weight:900;color:var(--navy)}
-  .sh-h small{font-size:12.5px;font-weight:600;color:var(--muted)}
+  .sh-h{display:flex;align-items:baseline;gap:8px;margin:30px 0 12px;font-size:18px;letter-spacing:.4px;font-weight:700;color:var(--navy)}
+  .sh-h small{font-size:13px;font-weight:500;color:var(--muted)}
   /* 節慶日：日曆格子角落一個手繪小圖，月份旁邊畫幾朵花火 */
-  .day.fest{position:relative;box-shadow:inset 0 0 0 1.5px rgba(225,29,72,.45)}
+  .day.fest{position:relative;box-shadow:inset 0 0 0 1.25px rgba(201,54,79,.4)}
   /* 活動的其他天：底下一條淡淡的紅線（看得出活動有幾天） */
   .day.fest-on{position:relative}
-  .day.fest-on::before{content:"";position:absolute;left:22%;right:22%;bottom:3px;height:2px;border-radius:2px;background:rgba(225,29,72,.42)}
-  .day .fz{position:absolute;right:1px;top:1px;width:15px;height:15px;pointer-events:none}
+  .day.fest-on::before{content:"";position:absolute;left:22%;right:22%;bottom:3px;height:2px;border-radius:2px;background:rgba(201,54,79,.4)}
+  .day .fz{position:absolute;right:3px;top:3px;width:12px;height:12px;stroke-width:2;pointer-events:none}
   .cal h4{position:relative}
-  .cal-deco{position:absolute;right:0;top:-12px;height:36px;width:110px;pointer-events:none}
+  .cal-deco{position:absolute;right:0;top:-6px;height:30px;width:84px;pointer-events:none;opacity:.85}
   .cal-deco svg{position:absolute}
-  .cal-deco .cd1{right:0;top:0;width:36px;height:36px}
-  .cal-deco .cd2{right:40px;top:6px;width:26px;height:26px}
-  .cal-deco .cd3{right:72px;top:-2px;width:20px;height:20px}
+  .cal-deco .cd1{right:0;top:0;width:28px;height:28px}
+  .cal-deco .cd2{right:33px;top:9px;width:19px;height:19px}
+  .cal-deco .cd3{right:57px;top:0;width:15px;height:15px}
   .anim .cal-deco svg{animation:pop .6s cubic-bezier(.2,1.5,.4,1) both}
   .anim .cal-deco .cd2{animation-delay:.12s} .anim .cal-deco .cd3{animation-delay:.24s}
-  .fest-list{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
-  .fest-list li{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.45}
+  .fest-list{list-style:none;margin:14px 0 0;padding:12px 0 0;border-top:1px solid rgba(11,35,64,.06);display:flex;flex-direction:column;gap:9px}
+  .fest-list li{display:flex;align-items:flex-start;gap:8px;font-size:13px;font-weight:500;color:var(--ink);line-height:1.45}
   .fest-list li > span{flex:1 1 auto;min-width:0}
   .fest-list small{display:inline-block;margin-left:6px}
-  .fest-list .fl{width:22px;height:22px;flex:0 0 auto}
-  .fest-list b{flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--red)}
-  .fest-list small{font-size:11.5px;font-weight:600;color:var(--muted)}
+  .fest-list .fl{width:18px;height:18px;margin-top:1px;flex:0 0 auto}
+  .fest-list b{flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .fest-list small{font-size:12px;font-weight:500;color:var(--muted)}
   .legend .lg{width:16px;height:16px;vertical-align:-3px;margin-right:2px}
   /* 花火 */
   .fw{position:fixed;z-index:120;width:0;height:0;pointer-events:none}
@@ -481,19 +479,19 @@
   @keyframes fwflash{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.8);opacity:0}}
   .ft-visits{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2)}
   .ft-visits .ic{width:16px;height:16px;color:var(--klein)}
-  .ft-visits b{color:var(--klein);font-weight:800;font-variant-numeric:tabular-nums}
+  .ft-visits b{color:var(--klein);font-weight:700;font-variant-numeric:tabular-nums}
   /* ---------- 篩選（沒有外框，像 Google Flights 的膠囊列） ---------- */
   .panel{margin-top:6px}
   .prow{display:block;padding:5px 0}
   .pctl{min-width:0}
   .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-  .seg{display:inline-flex;background:#EEF0F3;border-radius:12px;padding:3px}
+  .seg{display:inline-flex;background:#E9EDF3;border-radius:12px;padding:3px}
   .seg button{border:0;background:transparent;border-radius:9px;height:34px;padding:0 16px;font-size:14px;font-weight:700;color:var(--ink-2)}
   .seg-o button{padding:0 14px}
   .segs{gap:8px}
   .segs .seg{flex:0 0 auto}
   .segs .seg button{padding:0 13px}
-  .seg button[aria-pressed="true"]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(17,24,39,.12)}
+  .seg button[aria-pressed="true"]{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(11,35,64,.12)}
   .scroller{display:flex;gap:8px;overflow-x:auto;padding:2px 16px;margin:0 -16px;scrollbar-width:none;
     -webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scroll-padding-inline:16px}
   .scroller::-webkit-scrollbar{display:none}
@@ -505,7 +503,7 @@
   .month[aria-pressed="true"] .bar{background:rgba(255,255,255,.18)}
   .month[aria-pressed="true"] .bar i{background:var(--yellow)}
   .month .mt{display:flex;flex-direction:column;justify-content:center;min-width:0}
-  .month .m{font-size:15.5px;font-weight:800;line-height:1.3;white-space:nowrap}
+  .month .m{font-size:15px;font-weight:700;line-height:1.3;white-space:nowrap}
   .month .m small{font-size:11px;font-weight:700;color:var(--muted);margin-right:3px}
   .month .p{font-size:12px;margin-top:1px;color:var(--ink-2);font-weight:700;white-space:nowrap}
   .month .p.low{color:var(--green)}
@@ -514,12 +512,12 @@
   .month[aria-pressed="true"] .m small{color:#C9D6EA}
   .month[aria-pressed="true"] .p{color:var(--yellow)}
   .chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:999px;height:36px;padding:0 15px;font-size:14px;color:var(--ink-2);
-    white-space:nowrap;font-weight:600;display:inline-flex;align-items:center}
+    white-space:nowrap;font-weight:500;display:inline-flex;align-items:center}
   .chip .ic{width:14px;height:14px;margin-right:4px}
-  .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-  .meta-row{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12.5px;margin:12px 2px 12px;gap:12px}
+  .chip[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+  .meta-row{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;margin:12px 2px 12px;gap:12px}
   .mr-r{display:inline-flex;align-items:center}
-  .clear-c{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;margin-right:8px}
+  .clear-c{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-size:13px;font-weight:700;margin-right:8px}
   .clear-c .ic{width:13px;height:13px}
 
   /* ---------- 機票卡（Airbnb：照片＋下面三行字，整張可點） ---------- */
@@ -537,15 +535,15 @@
   /* 大圖上方的小標：單張大圖時右上有圓點，右邊留位置（3D 輪播時圓點在下面，見 .hero.cf） */
   .hero .slide .in .wrap:first-child{display:flex;flex-wrap:wrap;gap:6px;padding-right:96px}
   .h2w{min-width:0}
-  .vibe{font-size:14.5px;font-weight:600;margin-top:4px;opacity:.95;text-shadow:0 1px 8px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vibe{font-size:14px;font-weight:500;margin-top:4px;opacity:.95;text-shadow:0 1px 8px rgba(0,0,0,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .win .vibe{margin-top:2px}
   .boba{display:inline-flex;align-items:center;gap:6px;margin:8px 0 2px;padding:5px 11px;border-radius:999px;background:rgba(255,214,107,.95);color:#4A3200;font-size:13px;font-weight:700}
   .boba .ic{width:16px;height:16px}
   .fact.season{background:#FFF6D6;border-color:#F6DE8A;color:#7A5600}
   .fact.season .ic{color:#B7791F}
   .badges{position:absolute;top:12px;left:12px;right:60px;display:flex;gap:6px;flex-wrap:wrap;z-index:2;pointer-events:none}
-  .badge{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:700;
-    background:rgba(255,255,255,.95);color:var(--ink);white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .badge{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 11px 0 9px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.2px;
+    background:rgba(255,255,255,.96);color:var(--ink);white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.12)}
   .badge .ic{width:14px;height:14px}
   .badge.save{color:var(--green)}
   .badge.top{color:var(--red)}
@@ -556,110 +554,135 @@
   .card .fav-btn[aria-pressed="true"]{color:var(--red)}
   .cb{display:flex;flex-direction:column;gap:3px;padding:11px 2px 0;flex:1 1 auto}
   .top-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0}
-  .cty{font-size:17px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .cty{font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .price{flex:0 0 auto;white-space:nowrap}
   .price strong{font-size:19px;font-weight:800;color:var(--ink);letter-spacing:-.3px}
   .cur{font-size:.68em;font-weight:700;margin-right:1px;letter-spacing:0}
-  .price em{font-style:normal;font-size:12.5px;color:var(--muted);margin-left:2px}
+  .price em{font-style:normal;font-size:13px;color:var(--muted);margin-left:2px}
   .card.deal .price strong{color:var(--green)}
-  .air{display:flex;align-items:center;gap:8px;height:22px;color:var(--muted);font-size:13.5px;min-width:0}
+  .air{display:flex;align-items:center;gap:8px;height:22px;color:var(--muted);font-size:13px;min-width:0}
   .air .an{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .logo{flex:0 0 auto;max-width:60px;height:20px;display:flex;align-items:center;justify-content:flex-start}
   .logo img{height:20px;width:auto;max-width:60px;object-fit:contain}
   .logo .code{display:inline-flex;align-items:center;justify-content:center;height:20px;min-width:32px;padding:0 5px;border-radius:5px;
-    background:var(--soft);color:var(--navy);font-size:11px;font-weight:900;letter-spacing:.5px}
-  .when{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;color:var(--muted);font-size:13.5px}
+    background:var(--soft);color:var(--navy);font-size:11px;font-weight:700;letter-spacing:.5px}
+  .when{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;color:var(--muted);font-size:13px}
   .when b{font-weight:500;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .when .dm{flex:0 0 auto;white-space:nowrap}
   .when.tap{cursor:pointer;position:relative;z-index:2} /* 日期那一行點了開價格日曆，其他地方點了去訂票 */
   /* 酒店城市卡：順便看機票（點了開那個城市的價格日曆，其他地方點了去看酒店） */
   .hc-fly{position:relative;z-index:2;display:flex;align-items:center;gap:5px;width:100%;margin-top:6px;padding:7px 9px;border:0;border-radius:10px;
-    background:var(--soft);color:var(--ink-2);font-size:12.5px;font-weight:600;text-align:left;min-width:0}
+    background:var(--soft);color:var(--ink-2);font-size:13px;font-weight:500;text-align:left;min-width:0}
   .hc-fly .ic{width:14px;height:14px;flex:0 0 auto;color:var(--blue);transform:rotate(45deg)}
   .hc-fly span{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .hc-fly b{color:var(--ink);font-weight:800}
+  .hc-fly b{color:var(--ink);font-weight:700}
   .hc-fly b .cur{font-size:.8em;font-weight:700}
   .hc-fly i{font-style:normal;color:var(--muted);font-weight:700}
   @media (max-width:359px){ .hc-fly{font-size:12px;padding:7px 7px;gap:4px} }
   /* 回到最上面：右下角一架往上的小飛機，往下捲很遠才出現 */
-  .totop{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:50;width:46px;height:46px;border-radius:999px;border:0;
-    display:flex;align-items:center;justify-content:center;background:rgba(11,35,64,.92);color:var(--yellow);box-shadow:0 8px 24px rgba(11,35,64,.35);
+  .totop{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:50;width:44px;height:44px;border-radius:999px;border:0;
+    display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);color:var(--navy);box-shadow:0 0 0 1px rgba(11,35,64,.07),0 10px 26px -8px rgba(11,35,64,.35);
     opacity:0;transform:translateY(16px) scale(.8);pointer-events:none;transition:opacity .25s ease, transform .3s cubic-bezier(.2,1.4,.4,1)}
   .totop.show{opacity:1;transform:none;pointer-events:auto}
-  .totop .ic{width:22px;height:22px}
+  .totop .ic{width:20px;height:20px}
   .totop:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
   body.lock .totop{display:none}
   .anim .totop.go .ic{animation:totopfly .55s cubic-bezier(.5,0,.75,0) forwards}
   @keyframes totopfly{to{transform:translateY(-70px) scale(.6);opacity:0}}
   .more-d{position:relative;z-index:2;flex:0 0 auto;border:0;background:none;padding:0;height:22px;line-height:22px;font-size:13px;font-weight:700;color:var(--blue);white-space:nowrap}
-  .memo{font-size:13.5px;color:var(--ink-2)}
+  .memo{font-size:13px;color:var(--ink-2)}
   /* 同一個城市的其他出發地：點了看那條航線的日期 */
-  .alt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;margin-top:3px;font-size:12.5px;color:var(--muted)}
-  .alt-o{position:relative;z-index:2;flex:0 0 auto;border:0;border-radius:999px;background:var(--soft);color:var(--ink-2);height:26px;padding:0 10px;font-size:12.5px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .alt-o b{font-weight:800;color:var(--ink)}
+  .alt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;margin-top:3px;font-size:13px;color:var(--muted)}
+  .alt-o{position:relative;z-index:2;flex:0 0 auto;border:0;border-radius:999px;background:var(--soft);color:var(--ink-2);height:26px;padding:0 10px;font-size:13px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .alt-o b{font-weight:700;color:var(--ink)}
   /* 機票卡上的託運行李小標：另購＝灰、含＝綠 */
-  .bag-mini{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 8px 0 6px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+  .bag-mini{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 8px 0 6px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
   .bag-mini .ic{width:13px;height:13px}
-  .bag-mini.lcc{background:#F3F4F6;color:#4B5563} .bag-mini.fsc{background:#DCFCE7;color:#166534}
+  .bag-mini.lcc{background:var(--soft);color:var(--ink-2)} .bag-mini.fsc{background:var(--green-bg);color:var(--green)}
   .bag-mini + span{margin-left:2px}
   .card.pick .ph{box-shadow:0 0 0 3px var(--yellow)}
   .card.best .ph{box-shadow:0 0 0 2px var(--yellow),var(--shadow)}
 
   /* ---------- 機票卡：IG 貼文 ---------- */
-  .card.ig{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:0 1px 3px rgba(17,24,39,.06),0 8px 24px rgba(17,24,39,.06)}
-  .card.ig.best{box-shadow:0 0 0 2px var(--yellow),0 8px 24px rgba(17,24,39,.08)}
-  .card.ig.pick{box-shadow:0 0 0 3px var(--yellow)}
+  .card.ig{background:#fff;border:0;border-radius:var(--r-lg);overflow:hidden;box-shadow:0 0 0 1px rgba(11,35,64,.05),var(--shadow);transition:box-shadow .3s ease}
+  @media (hover:hover){ .card.ig:hover{box-shadow:0 0 0 1px rgba(11,35,64,.06),var(--shadow-up)} }
+  .card.ig.pick{box-shadow:0 0 0 1.5px var(--yellow),var(--shadow)}
   .card.ig .ph, .card.ig.best .ph, .card.ig.pick .ph{border-radius:0;box-shadow:none}
-  .ig-head{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 12px;cursor:pointer}
+  .ig-head{display:flex;align-items:center;gap:10px;min-width:0;padding:11px 14px;cursor:pointer}
   .ig-head .logo{max-width:76px;height:26px}
   .ig-head .logo img{height:26px;max-width:76px}
   .ig-head .logo .code{height:26px;min-width:38px;font-size:12px}
   .ig-who{display:flex;align-items:baseline;gap:6px;min-width:0;white-space:nowrap}
-  .ig-name{font-weight:800;font-size:14.5px;color:var(--ink)}
+  .ig-name{font-weight:700;font-size:14px;color:var(--ink)}
   .ig-who .ig-name{overflow:hidden;text-overflow:ellipsis}
   .ig-sub{flex:0 0 auto;font-size:13px;color:var(--muted)}
-  .ig-sub::before{content:"•";margin-right:6px}
+  .ig-sub::before{content:"";display:inline-block;width:3px;height:3px;border-radius:50%;background:var(--faint);margin:0 7px 0 1px;vertical-align:.28em}
   .card.ig .ig-ph{aspect-ratio:1/1;cursor:pointer}
   .ig-ph:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
   .ig-track{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
   .ig-track::-webkit-scrollbar{display:none}
   .card .ig-sl.ph{flex:0 0 100%;height:100%;aspect-ratio:auto;scroll-snap-align:center;scroll-snap-stop:always}
   .ig-tag{position:absolute;left:10px;bottom:10px;z-index:2;display:inline-flex;align-items:center;gap:4px;max-width:calc(100% - 20px);height:26px;padding:0 10px 0 8px;border-radius:999px;
-    background:rgba(17,24,39,.62);color:#fff;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+    background:rgba(11,35,64,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
   .ig-tag .ic{width:13px;height:13px;flex:0 0 auto}
-  .ig-cnt{position:absolute;top:12px;right:12px;z-index:3;height:24px;padding:0 9px;border-radius:999px;background:rgba(17,24,39,.66);color:#fff;font-size:12px;font-weight:700;
+  .ig-cnt{position:absolute;top:12px;right:12px;z-index:3;height:24px;padding:0 9px;border-radius:999px;background:rgba(11,35,64,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;font-size:12px;font-weight:500;
     display:flex;align-items:center;font-variant-numeric:tabular-nums;pointer-events:none}
   .ig-nav{position:absolute;top:50%;z-index:3;width:30px;height:30px;margin-top:-15px;border-radius:999px;border:0;padding:0;background:rgba(255,255,255,.92);color:var(--ink);
     display:none;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:pointer}
-  .ig-nav svg{width:15px;height:15px}
+  .ig-nav svg{width:16px;height:16px;stroke-width:2.2}
   .ig-nav.prev{left:10px} .ig-nav.next{right:10px}
   @media (hover:hover){ .ig-ph:hover .ig-nav{display:flex} .ig-ph[data-i="0"] .ig-nav.prev{display:none} }
-  .ig-dots{display:flex;justify-content:center;gap:4px;height:6px;margin-top:9px}
-  .ig-dots i{width:6px;height:6px;border-radius:50%;background:#C9CED8;transition:background .2s ease, transform .2s ease}
-  .ig-dots i.on{background:#3897F0;transform:scale(1.1)}
+  .ig-dots{display:flex;justify-content:center;gap:5px;height:6px;margin-top:11px}
+  .ig-dots i{width:5px;height:5px;border-radius:50%;background:#CDD5DF;transition:background .2s ease, transform .2s ease}
+  .ig-dots i.on{background:var(--klein);transform:scale(1.1)}
   .ig-acts{display:flex;align-items:center;gap:2px;padding:2px 8px 0}
   .card.ig .ig-acts .fav-btn{position:relative;top:auto;right:auto;width:42px;height:42px;background:none;box-shadow:none;color:var(--ink)}
-  .card.ig .ig-acts .fav-btn .ic{width:25px;height:25px}
+  .card.ig .ig-acts .fav-btn .ic{width:24px;height:24px}
   .card.ig .ig-acts .fav-btn[aria-pressed="true"]{color:var(--red)}
   .ig-act{position:relative;width:42px;height:42px;border:0;padding:0;background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
-  .ig-act .ic{width:24px;height:24px}
+  .ig-act .ic{width:23px;height:23px}
   .ig-price{margin-left:auto;padding-right:6px}
-  .ig-likes{display:flex;align-items:center;gap:8px;min-width:0;min-height:24px;padding:0 14px;font-size:13px;color:var(--ink-2);font-weight:600}
+  .price.ig-price strong{font-size:22px;letter-spacing:-.4px}
+  .ig-likes{display:flex;align-items:center;gap:8px;min-width:0;min-height:24px;padding:0 14px;font-size:13px;color:var(--ink-2);font-weight:500}
   .ig-likes .dm{white-space:nowrap}
   .ig-likes .more-d{margin-left:auto}
-  .ig-cap{display:flex;flex-direction:column;gap:3px;padding:7px 14px 12px;font-size:14px;line-height:1.55;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+  .more-d,.t3-p em,.opt .pp > span{display:inline-flex;align-items:center;gap:1px}
+  .more-d,.t3-p em,.opt .pp > span{margin-right:-3px} /* 箭頭本身右邊有留白，整組往右移才會切齊 */
+  .more-d .ic,.t3-p em .ic,.opt .pp > span .ic{width:13px;height:13px;stroke-width:2.4}
+  .ig-cap{display:flex;flex-direction:column;gap:4px;padding:10px 14px 16px;font-size:14px;line-height:1.7;color:var(--ink-2);cursor:pointer;overflow-wrap:anywhere}
   .ig-cap p{margin:0}
-  .ig-cap .cty{font-weight:800}
-  .ig-cap .flag{font-size:16px}
-  .ig-cap .ig-p{color:var(--red);font-weight:900}
+  .ig-cap .cty{font-size:1em;font-weight:700;color:var(--ink);overflow:visible}
+  .ig-cap .ig-name{color:var(--ink);font-size:1em}
+  .ig-cap .ig-p{color:var(--ink);font-weight:700}
   .card.deal .ig-cap .ig-p{color:var(--green)}
-  .ig-cap .ig-date{font-weight:700;color:var(--ink-2)}
-  .ig-cap .ig-ev{font-weight:800}
-  .ig-cap small{font-size:11.5px;color:var(--muted)}
-  .ig-link{position:relative;color:#00376B;font-weight:700;text-decoration:none;word-break:break-all}
+  .ig-cap .ig-date{font-weight:700;color:var(--ink)}
+  .ig-cap .ig-ev{font-weight:700;color:var(--ink)}
+  .ig-cap small{font-size:12px;color:var(--muted)}
+  .ig-link{position:relative;color:var(--klein);font-weight:700;text-decoration:none;word-break:break-all}
   .ig-link:hover{text-decoration:underline}
   .card.ig .alt{margin:0;padding:0 14px 12px}
   .card.ig .memo{color:var(--ink-2)}
+
+  @media (min-width:760px){
+    .grid.wide{grid-template-columns:minmax(0,1fr)}
+    .grid.wide .card.ig{display:grid;grid-template-columns:min(44%,420px) minmax(0,1fr);grid-template-rows:auto 1fr auto auto;align-items:start}
+    .grid.wide .ig-ph{grid-column:1;grid-row:1/5}
+    .grid.wide .ig-head{grid-column:2;grid-row:1;padding:26px 30px 0}
+    .grid.wide .ig-cap{grid-column:2;grid-row:2;align-self:center;padding:16px 30px;font-size:16px;line-height:1.85;gap:6px}
+    .grid.wide .ig-likes{grid-column:2;grid-row:3;padding:0 30px}
+    .grid.wide .ig-acts{grid-column:2;grid-row:4;padding:8px 20px 18px}
+    .grid.wide .price.ig-price strong{font-size:30px}
+    .grid.wide .ig-price{padding-right:10px}
+    .grid.wide .ig-dots{display:none} /* 照片右上已有 1/5 和左右箭頭 */
+  }
+  @media (min-width:760px) and (max-width:959px){ /* 平板：字小一點、間距收緊，文字才不會比照片高 */
+    .grid.wide .card.ig{grid-template-columns:46% minmax(0,1fr)}
+    .grid.wide .ig-head{padding:16px 22px 0}
+    .grid.wide .ig-cap{padding:8px 22px;font-size:14px;line-height:1.7;gap:4px}
+    .grid.wide .ig-likes{padding:0 22px}
+    .grid.wide .ig-acts{padding:4px 12px 10px}
+    .grid.wide .price.ig-price strong{font-size:26px}
+  }
 
   /* ---------- 酒店城市卡（同一套卡片） ---------- */
   .grid-sm{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
@@ -669,7 +692,7 @@
   /* 酒店城市卡：照片左下角的價格標 */
   .pbadge{position:absolute;left:10px;bottom:10px;z-index:2;display:inline-flex;align-items:baseline;gap:2px;height:28px;padding:0 10px;border-radius:999px;
     background:rgba(255,255,255,.95);color:var(--ink);box-shadow:0 1px 6px rgba(0,0,0,.18);pointer-events:none;line-height:28px}
-  .pbadge strong{font-size:14.5px;font-weight:800}
+  .pbadge strong{font-size:14px;font-weight:700}
   .pbadge small{font-size:11px;color:var(--muted)}
   /* 酒店大圖的「房卡」：左邊金色晶片 */
   .pass.key .pass-route{gap:12px}
@@ -680,10 +703,12 @@
   .pass.key .pr-end small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .key-wave{flex:0 0 auto;width:34px;height:34px;border-radius:999px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;color:var(--yellow)}
   .key-wave .ic{width:18px;height:18px}
-  .hname{font-size:16px;font-weight:800;line-height:1.35;min-height:2.7em;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .hname{font-size:16px;font-weight:700;line-height:1.35;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  @media (min-width:640px){ .hname{min-height:2.7em} } /* 一排好幾張時，名字一行兩行都對齊 */
   .hotel .top-row{align-items:flex-start}
   .hotel .area{font-size:13px;color:var(--muted)}
   #flights > .wrap, #hotels > .wrap{padding-bottom:36px}
+  #flights > .stories-wrap{padding-bottom:2px}
 
   /* ---------- 其他熱門航線（Apple 設定頁風格的清單） ---------- */
   .date-note{display:flex;align-items:center;gap:6px;color:var(--ink-2);font-size:13px;margin:0 0 10px}
@@ -697,7 +722,7 @@
   .rrow .rr-t{flex:0 0 auto;width:34px;height:34px;border-radius:999px}
   .rrow .rr-t .shade,.rrow .rr-t .fb{display:none}
   .rrow .rr-c{font-weight:700;font-size:15px;white-space:nowrap}
-  .rrow .rr-o{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
+  .rrow .rr-o{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
   .rrow .rr-go{font-size:13px;font-weight:700;color:var(--blue);white-space:nowrap}
 
   /* ---------- 收藏小卡 ---------- */
@@ -710,11 +735,11 @@
   .mini .mb{padding:0 2px;display:flex;flex-direction:column;gap:2px}
   .mini .md{font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mini .mp{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0}
-  .mini .mc{font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  .mini .mp strong{font-size:16px;font-weight:800;white-space:nowrap}
+  .mini .mc{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .mini .mp strong{font-size:16px;font-weight:700;white-space:nowrap}
   .mini .ms{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .cap{position:absolute;left:16px;right:16px;bottom:14px;z-index:2}
-  .cap .city{font-size:24px;font-weight:900;line-height:1.1;letter-spacing:.5px;text-shadow:0 2px 12px rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cap .city{font-size:24px;font-weight:700;line-height:1.1;letter-spacing:.5px;text-shadow:0 2px 12px rgba(0,0,0,.4);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cap .lm{font-size:13px;margin-top:4px;opacity:.95;text-shadow:0 1px 6px rgba(0,0,0,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .cap .lm .ic{width:14px;height:14px;margin-right:3px;vertical-align:-2px}
 
@@ -731,35 +756,35 @@
   #radar .pt .dot{stroke:#071428;stroke-width:1.5}
   #radar .pt:hover .dot, #radar .pt:focus .dot{stroke:#fff;stroke-width:2}
   #radar .pt text{font-size:var(--lfs,11px);font-weight:700;fill:#fff;paint-order:stroke;stroke:#071428;stroke-width:3px;stroke-linejoin:round}
-  #radar .pt text .pz{fill:#FDE68A;font-weight:900}
+  #radar .pt text .pz{fill:#FDE68A;font-weight:700}
   #radar .pulse{fill:none;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
   @keyframes pulse{from{transform:scale(1);opacity:.9}to{transform:scale(3.2);opacity:0}}
-  #radar .home text{font-size:var(--lfs,11px);font-weight:900;fill:var(--yellow)}
+  #radar .home text{font-size:var(--lfs,11px);font-weight:700;fill:var(--yellow)}
   #radar .region{font-size:var(--rfs,10px);fill:rgba(191,219,254,.6);letter-spacing:2px;font-weight:700;paint-order:stroke;stroke:#0A1D38;stroke-width:3px;pointer-events:none}
 
   /* ---------- 按鈕、空狀態、載入中 ---------- */
-  .cta{display:flex;align-items:center;justify-content:center;gap:8px;height:48px;border-radius:14px;background:var(--navy);color:#fff;
-    font-weight:700;font-size:15.5px;text-decoration:none;border:0}
+  .cta{display:flex;align-items:center;justify-content:center;gap:8px;height:50px;border-radius:999px;background:var(--navy);color:#fff;
+    font-weight:700;font-size:15px;text-decoration:none;border:0}
   .cta .ic{width:18px;height:18px;stroke-width:2.4}
   .cta:active{background:var(--navy-2)}
-  .more{display:block;width:100%;max-width:360px;margin:26px auto 4px;border:1px solid var(--ink);background:#fff;border-radius:12px;height:48px;font-weight:700;font-size:15px}
-  .more:hover{background:var(--soft)}
+  .more{display:block;width:100%;max-width:360px;margin:26px auto 4px;border:0;background:#fff;color:var(--navy);border-radius:999px;height:50px;font-weight:700;font-size:15px;box-shadow:0 0 0 1px rgba(11,35,64,.08),var(--shadow)}
+  .more:hover{box-shadow:0 0 0 1px rgba(11,35,64,.12),var(--shadow-up)}
   .empty{grid-column:1/-1;background:#fff;border-radius:var(--r);padding:30px 20px;text-align:center;color:var(--muted);box-shadow:var(--shadow);line-height:1.6}
   .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
   .empty .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
   .empty .btn{display:inline-flex;align-items:center;height:44px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700;padding:0 20px;border-radius:12px;border:0;font:inherit;font-weight:700}
-  .skel .a{aspect-ratio:16/10;border-radius:var(--r);background:linear-gradient(110deg,#ECEEF1 8%,#F6F7F9 18%,#ECEEF1 33%);background-size:200% 100%;animation:sh 1.4s linear infinite}
-  .skel .b{height:58px;margin-top:10px;border-radius:8px;background:linear-gradient(110deg,#ECEEF1 8%,#F6F7F9 18%,#ECEEF1 33%);background-size:200% 100%;animation:sh 1.4s linear infinite;width:70%}
+  .skel .a{aspect-ratio:16/10;border-radius:var(--r);background:linear-gradient(110deg,#E9EDF2 8%,#F6F7F9 18%,#E9EDF2 33%);background-size:200% 100%;animation:sh 1.4s linear infinite}
+  .skel .b{height:58px;margin-top:10px;border-radius:8px;background:linear-gradient(110deg,#E9EDF2 8%,#F6F7F9 18%,#E9EDF2 33%);background-size:200% 100%;animation:sh 1.4s linear infinite;width:70%}
   @keyframes sh{to{background-position:-200% 0}}
 
   /* ---------- 彈出面板（價格日曆／幫我選） ---------- */
   .sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
-  .sheet-bg{position:absolute;inset:0;background:rgba(10,15,25,.5);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+  .sheet-bg{position:absolute;inset:0;background:rgba(11,35,64,.42);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
   /* 高度用 .sheet（固定在畫面上、跟著 Safari 網址列伸縮）的 100% 算，不用 vh：iPhone Safari 的 vh 是「網址列收起來」的高度，
-     網址列出現時面板會比畫面高，頂端和 ✕ 就跑到網址列後面點不到 */
+     網址列出現時面板會比畫面高，頂端和關閉鈕就跑到網址列後面點不到 */
   .sheet-panel{position:relative;width:100%;max-width:640px;max-height:90vh;max-height:min(90vh, calc(100% - 14px - env(safe-area-inset-top, 0px)));overflow:auto;overscroll-behavior:contain;background:var(--bg);
-    border-radius:22px 22px 0 0;box-shadow:0 -8px 40px rgba(0,0,0,.25);animation:up .3s cubic-bezier(.2,.8,.2,1)}
-  @media (min-width:760px){ .sheet{align-items:center} .sheet-panel{border-radius:22px;max-height:86vh;max-height:min(86vh, calc(100% - 40px))} }
+    border-radius:26px 26px 0 0;box-shadow:0 -12px 48px rgba(11,35,64,.28);animation:up .3s cubic-bezier(.2,.8,.2,1)}
+  @media (min-width:760px){ .sheet{align-items:center} .sheet-panel{border-radius:26px;max-height:86vh;max-height:min(86vh, calc(100% - 40px))} }
   @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
   .sheet-x{position:absolute;top:10px;right:10px;z-index:3;width:40px;height:40px;border-radius:999px;border:0;
     background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.15)}
@@ -774,73 +799,73 @@
   /* 價格日曆上方的小登機證：機場代碼、飛行時間、最低價 */
   .ticket{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin:0 0 12px;position:relative}
   .tk-end{display:flex;flex-direction:column;line-height:1.1;flex:0 0 auto}
-  .tk-end b{font-size:21px;font-weight:800;letter-spacing:.4px}
-  .tk-end small{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .tk-end b{font-size:21px;font-weight:700;letter-spacing:.4px}
+  .tk-end small{font-size:12px;color:var(--muted);margin-top:3px}
   .tk-mid{position:relative;flex:1 1 auto;display:flex;align-items:center;gap:5px;min-width:30px;padding-bottom:14px}
   .tk-mid i{flex:1 1 auto;border-top:1.5px dotted #C7CDD6}
   .tk-plane{width:16px;height:16px;color:var(--gold);transform:rotate(90deg)}
   .tk-mid small{position:absolute;left:0;right:0;bottom:-2px;text-align:center;font-size:11px;color:var(--muted);white-space:nowrap}
   .tk-p{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;margin-left:4px;padding-left:14px;border-left:1.5px dashed var(--line);align-self:stretch;justify-content:center}
   .tk-p small{font-size:11px;color:var(--muted)}
-  .tk-p strong{font-size:21px;font-weight:800;white-space:nowrap}
+  .tk-p strong{font-size:21px;font-weight:700;white-space:nowrap}
   .fact{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;background:#fff;font-size:13px;color:var(--ink-2);border:1px solid var(--line)}
   .fact b{font-weight:700;color:var(--ink)}
   .cal{background:#fff;border-radius:var(--r);padding:14px;margin-bottom:12px;border:1px solid var(--line)}
-  .cal h4{margin:0 0 10px;font-size:15px;font-weight:800}
+  .cal h4{margin:0 0 10px;font-size:15px;font-weight:700}
   .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
   .cal-grid .wd{font-size:11px;color:var(--muted);text-align:center;padding-bottom:2px}
   .day{border:0;border-radius:10px;min-height:46px;padding:4px 0;background:var(--soft);display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;color:var(--muted)}
   .day .n{font-size:12px;font-weight:700;line-height:1.2}
-  .day .p{font-size:10.5px;line-height:1.2;margin-top:2px;white-space:nowrap;font-weight:700}
+  .day .p{font-size:10.5px;line-height:1.2;margin-top:2px;white-space:nowrap;font-weight:600}
   .day.blank{background:transparent}
   .day.nil{background:transparent} /* 沒有票的日子：只留數字，有價格的日子才跳出來 */
-  .day.lv1{background:#DCFCE7;color:#14532D} .day.lv2{background:#FEF3C7;color:#78350F} .day.lv3{background:#FEE2E2;color:#7F1D1D}
+  .day.lv1{background:#DDF1E6;color:#0B5135} .day.lv2{background:#FAF1D8;color:#6A4D09} .day.lv3{background:#FAE6E6;color:#8A2C35}
   .day.sel{outline:2px solid var(--ink)}
-  .legend{display:flex;gap:12px;font-size:11.5px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+  .legend{display:flex;gap:12px;font-size:12px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
   .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
   .opt-list{display:grid;background:#fff;border-radius:var(--r);border:1px solid var(--line);overflow:hidden}
   .opt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 14px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}
   .opt:last-child{border-bottom:0}
   .opt:hover{background:var(--soft)}
-  .opt .d1{font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .opt .d1{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media (max-width:359px){ .opt{padding:11px 12px;gap:8px} .opt .d1{font-size:13px} .opt .pp strong{font-size:16px} }
   .opt .d2{font-size:12px;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:6px;min-width:0}
   .opt .d2 .logo{height:18px;max-width:54px}
   .opt .d2 .logo img{height:18px}
   .opt .d2 .logo .code{height:18px;font-size:10px;min-width:28px}
   .opt .pp{text-align:right;white-space:nowrap}
-  .opt .pp strong{display:block;font-size:17px;font-weight:900;color:var(--ink)}
-  .opt .pp span{font-size:12px;color:var(--blue);font-weight:700}
-  .opt.hi{background:#FFF8E1}
+  .opt .pp strong{display:block;font-size:17px;font-weight:800;color:var(--ink)}
+  .opt .pp > span{font-size:12px;color:var(--blue);font-weight:700}
+  .opt.hi{background:#FFF7DD}
   /* 價格日曆最上面：你點的這組＋最便宜 3 組 */
   .t3{margin:0 0 14px}
   .t3 .sh-h{margin-top:2px}
   .t3-list{display:grid;gap:8px}
-  .t3-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid var(--line);text-decoration:none;color:var(--ink)}
-  .t3-row:hover{border-color:#C7D2FE}
+  .t3-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 14px;border-radius:var(--r);background:#fff;border:1px solid rgba(11,35,64,.07);text-decoration:none;color:var(--ink)}
+  .t3-row:hover{border-color:#B9C8EC}
   .t3-row.me{border-color:var(--klein-line);box-shadow:0 0 0 2px var(--klein-bg)}
-  .t3-tag{display:inline-block;margin-bottom:3px;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:#F3F4F6;color:#4B5563;white-space:nowrap}
-  .t3-row.best .t3-tag{background:#DCFCE7;color:#166534}
+  .t3-tag{display:inline-block;margin-bottom:3px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--ink-2);white-space:nowrap}
+  .t3-row.best .t3-tag{background:var(--green-bg);color:var(--green)}
   .t3-row.me .t3-tag{background:var(--klein-bg);color:var(--klein)}
   .t3-d{min-width:0}
-  .t3-d b{display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .t3-d b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .t3-d small{display:block;margin-top:1px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .t3-p{text-align:right;white-space:nowrap}
-  .t3-p strong{display:block;font-size:16.5px;font-weight:900;color:var(--ink)}
-  .t3-row.best .t3-p strong{color:#166534}
+  .t3-p strong{display:block;font-size:18px;font-weight:800;color:var(--ink)}
+  .t3-row.best .t3-p strong{color:var(--green)}
   .t3-p em{font-style:normal;font-size:12px;font-weight:700;color:var(--blue)}
-  .t3-more{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:8px;height:40px;border:0;border-radius:12px;background:var(--soft);color:var(--ink-2);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+  .t3-more{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:8px;height:40px;border:0;border-radius:12px;background:var(--soft);color:var(--ink-2);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
   .t3-more svg{width:16px;height:16px}
   @media (max-width:359px){ .t3-row{gap:7px;padding:10px} .t3-d b{font-size:13px} .t3-p strong{font-size:15px} }
   /* 套用中的條件（直飛、12 月…）＋看全部日期 */
-  .sh-applied{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:var(--klein-bg);color:var(--klein);font-size:13px;font-weight:600}
+  .sh-applied{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:var(--klein-bg);color:var(--klein);font-size:13px;font-weight:500}
   .sh-applied span{min-width:0}
-  .sh-applied b{font-weight:800}
-  .sh-applied button{margin-left:auto;border:0;background:#fff;color:var(--klein);font:inherit;font-size:12.5px;font-weight:800;padding:5px 11px;border-radius:999px;cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--klein-line);white-space:nowrap}
+  .sh-applied b{font-weight:700}
+  .sh-applied button{margin-left:auto;border:0;background:#fff;color:var(--klein);font:inherit;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;cursor:pointer;box-shadow:inset 0 0 0 1.5px var(--klein-line);white-space:nowrap}
   /* 最便宜的那組：淡綠底、綠色價格 */
-  .opt.best{background:linear-gradient(90deg,#ECFDF3,#fff 78%)}
-  .opt.best .pp strong, .opt.best .pp span{color:#166534}
-  .opt.best.hi{background:#FFF8E1}
+  .opt.best{background:linear-gradient(90deg,#EFF9F3,#fff 78%)}
+  .opt.best .pp strong, .opt.best .pp span{color:var(--green)}
+  .opt.best.hi{background:#FFF7DD}
   /* 其他組先收起來 */
   .opt-list:not(.all) .opt.x{display:none}
   .opt-more{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:48px;border:0;background:#fff;color:var(--blue);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
@@ -851,21 +876,21 @@
   .sh-actions{display:flex;gap:10px;margin-top:14px}
   .sh-actions .cta{flex:1 1 auto}
   .sh-sticky{position:sticky;bottom:0;z-index:4;margin:14px -16px -24px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));
-    background:rgba(247,247,248,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+    background:rgba(245,247,250,.88);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-top:1px solid rgba(11,35,64,.06)}
   .hotel-x{display:flex;align-items:center;gap:12px;margin-top:12px;padding:14px;border-radius:var(--r);background:#fff;border:1px solid var(--line);color:var(--ink);text-decoration:none}
   .hotel-x > .ic{width:24px;height:24px;flex:0 0 auto;color:var(--gold)}
   .hotel-x span{flex:1 1 auto;min-width:0}
   .hotel-x b{display:block;font-size:15px}
-  .hotel-x em{display:block;font-style:normal;font-size:12.5px;color:var(--muted);margin-top:2px;text-wrap:balance}
+  .hotel-x em{display:block;font-style:normal;font-size:13px;color:var(--muted);margin-top:2px;text-wrap:balance}
   .share-url{width:100%;height:46px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;font-size:14px;background:#fff;color:var(--ink)}
-  .btn2{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:48px;padding:0 16px;border-radius:14px;
-    border:1px solid var(--line);background:#fff;font-weight:700;font-size:14.5px}
+  .btn2{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:50px;padding:0 20px;border-radius:999px;
+    border:1px solid var(--line);background:#fff;font-weight:700;font-size:14px}
   /* 幫我選的結果：城市照片＋登機證 */
   .win{position:relative;min-height:min(420px, 60vh);border-radius:22px 22px 0 0;display:flex;align-items:flex-end}
   .win .shade{background:linear-gradient(180deg,rgba(5,12,24,.45) 0%,rgba(5,12,24,.05) 35%,rgba(5,12,24,.8) 100%)}
   .win .fb{font-size:0}
   .win-pre{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
-  .win-sub{margin-top:4px;font-size:13.5px;font-weight:600;opacity:.92;text-shadow:0 1px 8px rgba(0,0,0,.35)}
+  .win-sub{margin-top:4px;font-size:13px;font-weight:500;opacity:.92;text-shadow:0 1px 8px rgba(0,0,0,.35)}
   .btn2.fav-btn{color:var(--ink);position:relative}
   .btn2.fav-btn[aria-pressed="true"]{color:var(--red)}
   .btn2.fav-btn .fav-t{color:var(--ink)}
@@ -874,14 +899,14 @@
   .win .pass{max-width:none}
   .slot{height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--navy);color:#fff;border-radius:22px 22px 0 0}
   .slot .s1{font-size:13px;color:#C9D6EA;letter-spacing:2px}
-  .slot .s2{font-size:40px;font-weight:900;margin-top:6px;letter-spacing:2px}
+  .slot .s2{font-size:40px;font-weight:700;margin-top:6px;letter-spacing:2px}
   /* 機場翻牌看板 */
   .slot{background:radial-gradient(120% 120% at 50% 0%,#13335C,#0B2340 60%,#071A30)}
   .slot .s1{display:flex;align-items:center;gap:6px;font-weight:700;color:#FFD66B}
   .slot .s1 .ic{width:14px;height:14px}
   .slot .s2{display:flex;gap:5px;perspective:400px;margin-top:12px}
   .flap{position:relative;display:inline-flex;align-items:center;justify-content:center;width:46px;height:58px;border-radius:7px;
-    background:linear-gradient(180deg,#1F2937 0%,#111827 49%,#0B1220 51%,#1F2937 100%);color:#FFC72C;font-size:34px;font-weight:900;letter-spacing:0;
+    background:linear-gradient(180deg,#1F2937 0%,#111827 49%,#0B1220 51%,#1F2937 100%);color:#FFC72C;font-size:34px;font-weight:700;letter-spacing:0;
     box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 4px 10px rgba(0,0,0,.35);transform-origin:50% 0}
   .flap::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.65);box-shadow:0 1px 0 rgba(255,255,255,.06)}
   .anim .flap{animation:flapin .16s cubic-bezier(.3,.6,.5,1) both;animation-delay:calc(var(--fi) * 18ms)}
@@ -891,14 +916,15 @@
   .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;background:var(--ink);color:#fff;padding:10px 18px;
     border-radius:999px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 
-  footer{color:var(--muted);font-size:12px;line-height:1.8;padding:28px 16px 52px}
+  footer.wrap{color:var(--muted);font-size:12px;line-height:1.8;padding:40px 16px calc(64px + env(safe-area-inset-bottom))}
+  footer p,.cost-note,.vs-say{text-wrap:pretty}
   footer p{margin:8px 0 0}
   .ft-brand{display:flex;align-items:center;gap:12px;margin-bottom:6px}
   .ft-brand img{width:40px;height:40px;border-radius:11px;box-shadow:var(--shadow)}
-  .ft-brand b{display:block;color:var(--ink);font-size:15px;font-weight:800}
-  .ft-brand span{display:block;color:var(--muted);font-size:12.5px}
+  .ft-brand b{display:block;color:var(--ink);font-size:15px;font-weight:700}
+  .ft-brand span{display:block;color:var(--muted);font-size:13px}
   /* 雷達：整條深色帶狀區塊，背景有淡淡的點陣 */
-  .band{margin-top:30px;padding:2px 0 40px;color:#fff;
+  .band{margin-top:28px;padding:6px 0 44px;color:#fff;border-radius:32px;
     background:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.2px) 0 0/22px 22px,
                radial-gradient(120% 90% at 50% 0%,#16386A 0%,#0B2340 55%,#071A30 100%)}
   .band h2.sec{color:#fff}
@@ -906,29 +932,29 @@
   .band .radar-wrap{background:transparent;box-shadow:none;padding:0}
   /* 雷達預算拉桿 */
   .rbud{max-width:560px;margin:4px auto 6px;padding:12px 14px 10px;border-radius:var(--r);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12)}
-  .rbud label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13.5px;color:#C9D6EA;font-weight:600}
-  .rbud label b{font-size:17px;color:#fff;font-weight:800;font-variant-numeric:tabular-nums}
+  .rbud label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;color:#C9D6EA;font-weight:500}
+  .rbud label b{font-size:17px;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
   .rbud input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;margin:6px 0 2px;background:transparent;cursor:pointer;--fill:100%}
-  .rbud input::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,#22C55E 0,#FACC15 var(--fill),rgba(255,255,255,.18) var(--fill))}
-  .rbud input::-moz-range-track{height:6px;border-radius:99px;background:linear-gradient(90deg,#22C55E 0,#FACC15 var(--fill),rgba(255,255,255,.18) var(--fill))}
+  .rbud input::-webkit-slider-runnable-track{height:6px;border-radius:99px;background:linear-gradient(90deg,#4CC38A 0,#FFC72C var(--fill),rgba(255,255,255,.18) var(--fill))}
+  .rbud input::-moz-range-track{height:6px;border-radius:99px;background:linear-gradient(90deg,#4CC38A 0,#FFC72C var(--fill),rgba(255,255,255,.18) var(--fill))}
   .rbud input::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#FFC72C;border:3px solid #0B2340;box-shadow:0 0 0 2px #FFC72C,0 4px 12px rgba(0,0,0,.35)}
   .rbud input::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#FFC72C;border:3px solid #0B2340;box-shadow:0 0 0 2px #FFC72C}
   .rbud input:focus-visible{outline:2px solid #FFC72C;outline-offset:4px;border-radius:8px}
-  .rbud-out{margin:2px 0 0;min-height:20px;font-size:13.5px;color:#C9D6EA}
-  .rbud-out b{color:#FFD66B;font-weight:800;margin:0 2px}
+  .rbud-out{margin:2px 0 0;min-height:20px;font-size:13px;color:#C9D6EA}
+  .rbud-out b{color:#FFD66B;font-weight:700;margin:0 2px}
   #radar .pt{transition:opacity .3s ease}
   #radar .pt.over{opacity:.18}
   #radar .pt.over .pulse{display:none}
   /* 整趟旅費：機票＋酒店，下面一行是整趟 */
   .trip{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:12px;padding:12px 14px;border-radius:var(--r);background:var(--soft);border:1px dashed var(--line)}
   .trip .tc{display:flex;flex-direction:column;min-width:0}
-  .trip .tc small{font-size:12px;color:var(--muted);font-weight:600}
-  .trip .tc b{font-size:16px;font-weight:800;color:var(--ink);white-space:nowrap}
+  .trip .tc small{font-size:12px;color:var(--muted);font-weight:500}
+  .trip .tc b{font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap}
   .trip .tc.sum{flex:1 0 100%;flex-direction:row;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px;padding-top:8px;border-top:1px dashed var(--line)}
   .trip .tc.sum small{font-size:13px;color:var(--ink);font-weight:700}
   .trip .tc.sum b{font-size:19px;color:var(--navy);background:linear-gradient(transparent 58%,rgba(255,199,44,.6) 58%);padding:0 2px}
   .trip > i{font-style:normal;color:var(--muted);font-weight:700}
-  .trip em{flex:1 0 100%;font-style:normal;font-size:12.5px;color:var(--muted)}
+  .trip em{flex:1 0 100%;font-style:normal;font-size:13px;color:var(--muted)}
   /* 照片上的季節特效（楓葉、花瓣、雪、閃光） */
   .fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
   .fx i{position:absolute;top:-24px;width:var(--s);height:var(--s);animation:fxfall var(--dur) linear var(--dl) infinite;will-change:transform}
@@ -997,9 +1023,10 @@
   .tile.press,.mini.press,.chip.press,.month.press,.lucky.press,.seg button.press,.tabs button.press,.t-all.press,.t-kid.press{scale:.94}
   .cta.press,.hero-cta.press,.btn2.press,.more.press,.hotel-x.press{scale:.96}
   .card.press,.pass.press{scale:.97}
-  .card.press .ph{filter:brightness(.92)}
-  .card .ph{transition:filter .2s ease}
-  .rrow.press,.opt.press{scale:.985;background:rgba(17,24,39,.04)}
+  /* IG 卡片：變暗只加在每一張照片上（左右滑的那一層裡面），不加在照片外框——外框加濾鏡，iPhone Safari 會取消正在滑的照片 */
+  .card.press:not(.ig) .ph, .card.ig.press .ig-sl{filter:brightness(.92)}
+  .card:not(.ig) .ph, .card.ig .ig-sl{transition:filter .2s ease}
+  .rrow.press,.opt.press{scale:.985;background:rgba(11,35,64,.04)}
   .rip-host{position:relative;overflow:hidden}
   .rip-clip{overflow:hidden}
   .rip{position:absolute;border-radius:50%;pointer-events:none;background:currentColor;opacity:.18;transform:scale(0);animation:rip .55s cubic-bezier(.2,.8,.2,1) forwards}
@@ -1036,7 +1063,7 @@
   .tabs.has-thumb, .seg.has-thumb{position:relative;isolation:isolate}
   .tabs.has-thumb button[aria-selected="true"], .seg.has-thumb button[aria-pressed="true"]{background:transparent;box-shadow:none}
   .thumb{position:absolute;top:3px;bottom:3px;left:0;width:0;z-index:-1;border-radius:11px;background:#fff;
-    box-shadow:0 1px 3px rgba(17,24,39,.12),0 1px 1px rgba(17,24,39,.04);transition:transform .38s cubic-bezier(.3,1.3,.5,1), width .38s cubic-bezier(.3,1.3,.5,1);pointer-events:none}
+    box-shadow:0 1px 3px rgba(11,35,64,.12),0 1px 1px rgba(11,35,64,.04);transition:transform .38s cubic-bezier(.3,1.3,.5,1), width .38s cubic-bezier(.3,1.3,.5,1);pointer-events:none}
   .seg .thumb{border-radius:9px}
   /* 登機證：像全息卡片一樣有一道光掃過（每張轉到中間時掃一次） */
   .pass{position:relative;overflow:hidden}
@@ -1071,8 +1098,8 @@
   /* 分頁下面的細進度條：小飛機跟著你往下捲 */
   .progress{position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none}
   .progress i{position:absolute;left:0;top:0;height:2px;width:100%;transform-origin:0 50%;transform:scaleX(0);
-    background:linear-gradient(90deg,#FFC72C,#FF8A00,#E11D48)}
-  .progress b{position:absolute;top:-7px;left:0;width:16px;height:16px;color:#FF8A00;transform:translateX(-8px) rotate(90deg);opacity:0;transition:opacity .3s}
+    background:linear-gradient(90deg,rgba(255,199,44,.25),#FFC72C)}
+  .progress b{position:absolute;top:-7px;left:0;width:16px;height:16px;color:var(--navy);transform:translateX(-8px) rotate(90deg);opacity:0;transition:opacity .3s}
   .progress b svg{width:100%;height:100%;display:block}
   /* 最便宜地區的漸層外圈慢慢轉 */
   .ring.hot{position:relative;isolation:isolate;background:transparent}
@@ -1084,8 +1111,8 @@
   @keyframes grow{from{transform:scaleY(0)}to{transform:none}}
   /* 電腦滑鼠移到機票卡照片上：照片跟著滑鼠微微傾斜，上面有一層光 */
   @media (hover:hover) and (pointer:fine){
-    .anim .card .ph{transition:transform .25s ease, filter .2s ease;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
-    .anim .card .ph::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s ease;
+    .anim .card:not(.ig) .ph{transition:transform .25s ease, filter .2s ease;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+    .anim .card:not(.ig) .ph::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .25s ease;
       background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.35),transparent 55%)}
     .anim .card.tilt .ph::after{opacity:1}
     .anim .card.tilt .ph{transition:transform .08s linear, filter .2s ease}
@@ -1107,7 +1134,7 @@
   ::view-transition-old(tripph),::view-transition-new(tripph){height:100%;object-fit:cover;overflow:hidden}
   ::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
   /* 價格日曆：最便宜的那天有一圈光一直呼吸 */
-  .day.best{position:relative;box-shadow:inset 0 0 0 2px #16A34A}
+  .day.best{position:relative;box-shadow:inset 0 0 0 1.75px #1E9A62}
   .anim .day.best::after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:2px solid rgba(34,197,94,.7);pointer-events:none;animation:breathe 1.8s ease-in-out infinite}
   @keyframes breathe{0%,100%{opacity:.2;transform:scale(.96)}50%{opacity:1;transform:scale(1.04)}}
   /* 雷達區塊：深藍夜空上的星星眨眼 */
@@ -1124,29 +1151,11 @@
   @keyframes wig{0%,86%,100%{transform:none}89%{transform:rotate(-18deg) scale(1.1)}92%{transform:rotate(16deg) scale(1.1)}95%{transform:rotate(-8deg)}}
   @media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none !important;transition:none !important} .rv{opacity:1 !important;transform:none !important} .progress b{display:none} }
 </style>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&text=%F0%9F%87%AF%F0%9F%87%B5%F0%9F%87%B0%F0%9F%87%B7%F0%9F%87%B9%F0%9F%87%AD%F0%9F%87%BB%F0%9F%87%B3%F0%9F%87%A8%F0%9F%87%B3%F0%9F%87%AD%F0%9F%87%B0&display=swap" />
 </head>
 <body>
-<!-- 背景裝飾：慢慢飄的光暈＋淡淡的航線、地球經緯線（固定不動、在內容下面） -->
+<!-- 背景：最上面兩團很淡的天光慢慢飄（固定不動、在內容下面） -->
 <div class="bgdeco" aria-hidden="true">
-  <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
-  <svg class="routes" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-    <g fill="none" stroke="#0B2340" stroke-linecap="round">
-      <path d="M-40 760 C 300 520, 640 520, 900 300 S 1300 80, 1500 120" stroke-opacity=".07" stroke-width="1.4" stroke-dasharray="2 9"/>
-      <path d="M-60 300 C 260 180, 520 260, 760 160 S 1180 -20, 1500 40" stroke-opacity=".05" stroke-width="1.2" stroke-dasharray="2 10"/>
-      <path d="M200 960 C 420 700, 820 760, 1060 560 S 1380 420, 1520 460" stroke-opacity=".06" stroke-width="1.2" stroke-dasharray="2 9"/>
-      <g stroke-opacity=".07" stroke-width="1.1">
-        <circle cx="1290" cy="170" r="150"/><ellipse cx="1290" cy="170" rx="150" ry="52"/><ellipse cx="1290" cy="170" rx="150" ry="104"/>
-        <ellipse cx="1290" cy="170" rx="52" ry="150"/><ellipse cx="1290" cy="170" rx="104" ry="150"/><path d="M1140 170 H1440 M1290 20 V320"/>
-      </g>
-      <g stroke-opacity=".06" stroke-width="1.1">
-        <circle cx="120" cy="760" r="120"/><ellipse cx="120" cy="760" rx="120" ry="42"/><ellipse cx="120" cy="760" rx="42" ry="120"/><ellipse cx="120" cy="760" rx="84" ry="120"/>
-      </g>
-    </g>
-    <g fill="#0B2340" fill-opacity=".10">
-      <circle cx="900" cy="300" r="3"/><circle cx="760" cy="160" r="2.5"/><circle cx="1060" cy="560" r="2.5"/><circle cx="380" cy="590" r="2"/>
-    </g>
-  </svg>
+  <i class="blob b1"></i><i class="blob b2"></i>
 </div>
 <div class="brandbar">
   <div class="wrap">
@@ -1158,7 +1167,7 @@
   <div class="progress" aria-hidden="true"><i></i><b></b></div>
   <div class="wrap">
     <div class="tabs" role="tablist">
-      <button role="tab" aria-selected="true" data-tab="flights"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.6"/></svg>便宜機票</button>
+      <button role="tab" aria-selected="true" data-tab="flights"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16a1 1 0 0 1 1 1v2.3a2.2 2.2 0 0 0 0 4.4v2.3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.3a2.2 2.2 0 0 0 0-4.4V7.5a1 1 0 0 1 1-1z"/><path d="M14.5 9.5v1M14.5 13.5v1"/></svg>便宜機票</button>
       <button role="tab" aria-selected="false" data-tab="hotels"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6v13"/><path d="M3 15h18v4"/><path d="M21 15v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11.5" r="2"/></svg>便宜酒店</button>
     </div>
   </div>
@@ -1209,7 +1218,7 @@
       <div class="radar-wrap"><svg id="radar" viewBox="0 0 400 400" role="group" aria-label="便宜票雷達：各城市的方向、距離與最低價"></svg></div>
       <!-- 頁面最下面：滑到底了就幫粉絲選一個 -->
       <div class="lucky-card">
-        <div class="lc-art" aria-hidden="true"></div>
+        <svg class="lc-art" viewBox="0 0 46 46" aria-hidden="true"><rect width="46" height="46" rx="13" fill="#FFC72C"/><path d="M13 1h20a12 12 0 0 1 12 12" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.4" stroke-linecap="round"/><g fill="#0B2340"><circle cx="14" cy="14" r="3.6"/><circle cx="32" cy="14" r="3.6"/><circle cx="23" cy="23" r="3.6"/><circle cx="14" cy="32" r="3.6"/><circle cx="32" cy="32" r="3.6"/></g></svg>
         <div class="lc-txt"><b>你都滑到底了，</b><span>不如我幫你選吧？</span></div>
         <button class="lucky" id="luckyBtn">幫我選！</button>
       </div>
@@ -1572,11 +1581,11 @@ const ICONS = {
   grid: '<rect x="3" y="4" width="18" height="17" rx="2.5"/><path d="M3 9.5h18M9 9.5V21M15 9.5V21M3 15h18"/>',
   down: 'F<path d="M12 3c.6 0 1 .4 1 1v12.6l4.3-4.3a1 1 0 0 1 1.4 1.4l-6 6a1 1 0 0 1-1.4 0l-6-6a1 1 0 0 1 1.4-1.4l4.3 4.3V4c0-.6.4-1 1-1z"/>',
   // 季節小圖示
-  flower: 'F<path d="M12 3.2c1.3 0 2.2 1.5 2 3.1 1.2-1 3-.9 3.6.3.7 1.2-.2 2.7-1.7 3.2 1.5.5 2.4 2 1.7 3.2-.6 1.2-2.4 1.3-3.6.3.2 1.6-.7 3.1-2 3.1s-2.2-1.5-2-3.1c-1.2 1-3 .9-3.6-.3-.7-1.2.2-2.7 1.7-3.2-1.5-.5-2.4-2-1.7-3.2.6-1.2 2.4-1.3 3.6-.3-.2-1.6.7-3.1 2-3.1zM12 8.4a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8z"/>',
+  flower: 'F<g transform="translate(12 12) scale(1.3) translate(-12 -10.3)"><path d="M12 3.2c1.3 0 2.2 1.5 2 3.1 1.2-1 3-.9 3.6.3.7 1.2-.2 2.7-1.7 3.2 1.5.5 2.4 2 1.7 3.2-.6 1.2-2.4 1.3-3.6.3.2 1.6-.7 3.1-2 3.1s-2.2-1.5-2-3.1c-1.2 1-3 .9-3.6-.3-.7-1.2.2-2.7 1.7-3.2-1.5-.5-2.4-2-1.7-3.2.6-1.2 2.4-1.3 3.6-.3-.2-1.6.7-3.1 2-3.1zM12 8.4a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8z"/></g>',
   leaf: 'F<path d="M12 2.5l1.7 3.6 2.6-1.2-.6 3.3 3.4-.4-1.9 2.6 3 1.2-3.1 1.4 1.4 2.5-3.3-.4.3 3.3-2.6-1.6L12 20l-.9-3.2-2.6 1.6.3-3.3-3.3.4 1.4-2.5-3.1-1.4 3-1.2-1.9-2.6 3.4.4-.6-3.3 2.6 1.2z"/><path d="M11.4 19.5h1.2v2.5h-1.2z"/>',
   snow: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5"/>',
   sun: '<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
-  wave: '<path d="M3 15c2 0 2-2 4.5-2s2.5 2 4.5 2 2-2 4.5-2 2.5 2 4.5 2M3 19c2 0 2-2 4.5-2s2.5 2 4.5 2 2-2 4.5-2 2.5 2 4.5 2M12 4c-2 2.4-3 4-3 5.4a3 3 0 0 0 6 0C15 8 14 6.4 12 4z"/>',
+  wave: '<path d="M3 8.5c3-2.4 5.5-2.4 9 0s6 2.4 9 0M3 13.5c3-2.4 5.5-2.4 9 0s6 2.4 9 0M3 18.5c3-2.4 5.5-2.4 9 0s6 2.4 9 0"/>',
   spark: 'F<path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
   cup: '<path d="M6 7h12l-1.6 13.2a1 1 0 0 1-1 .8H8.6a1 1 0 0 1-1-.8z"/><path d="M5 7h14M14 7l2-4"/><circle cx="10" cy="17" r="1" fill="currentColor" stroke="none"/><circle cx="13" cy="15.5" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="18.5" r="1" fill="currentColor" stroke="none"/>',
   thermo: '<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/>',
@@ -1585,6 +1594,20 @@ const ICONS = {
   bolt: 'F<path d="M13.5 2 4.5 13.5h6L9.5 22l9-11.5h-6z"/>',
   sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
+  ticket: '<path d="M4 6.5h16a1 1 0 0 1 1 1v2.3a2.2 2.2 0 0 0 0 4.4v2.3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.3a2.2 2.2 0 0 0 0-4.4V7.5a1 1 0 0 1 1-1z"/><path d="M14.5 9.5v1M14.5 13.5v1"/>',
+  chev: '<path d="M9.5 6l6 6-6 6"/>',
+  chevd: '<path d="M6 9.5l6 6 6-6"/>',
+  chevl: '<path d="M14.5 6l-6 6 6 6"/>',
+  // 活動小圖示：花火、燈飾、燈籠、櫻花、賞花、路跑、聖誕、潑水、祭典（扇子）（雪用上面的 snow）
+  fire: '<path d="M12 9V4.5M12 15v4.5M9 12H4.5M15 12h4.5M9.9 9.9 7.4 7.4M14.1 9.9l2.5-2.5M9.9 14.1l-2.5 2.5M14.1 14.1l2.5 2.5"/><g fill="currentColor" stroke="none"><circle cx="12" cy="12" r="1.1"/><circle cx="12" cy="2" r="1"/><circle cx="12" cy="22" r="1"/><circle cx="2" cy="12" r="1"/><circle cx="22" cy="12" r="1"/></g>',
+  light: '<path d="M10.5 4.5l1.9 5.1 5.1 1.9-5.1 1.9-1.9 5.1-1.9-5.1-5.1-1.9 5.1-1.9z"/><path d="M18.5 15.5v5M16 18h5"/>',
+  lantern: '<path d="M12 1.8v2.7M9 4.5h6M9 17.5h6M12 17.5v4.7"/><rect x="4.5" y="4.5" width="15" height="13" rx="6.5"/><path d="M5.2 8.7h13.6M5.2 13.3h13.6"/>',
+  sakura: '<g>' + [0, 72, 144, 216, 288].map(a => `<path transform="rotate(${a} 12 12.5)" d="M12 11.2C8.9 9.3 8.5 5.6 10.3 3.4L12 5l1.7-1.6c1.8 2.2 1.4 5.9-1.7 7.8z"/>`).join("") + '</g><circle cx="12" cy="12.5" r="1" fill="currentColor" stroke="none"/>',
+  tulip: '<path d="M12 13c-3.3 0-5-2.5-5-7.5l2.7 2L12 4l2.3 3.5 2.7-2c0 5-1.7 7.5-5 7.5zM12 13v8.5"/><path d="M12 20.5c2.9 0 4.7-1.3 5.3-4-2.9 0-4.7 1.3-5.3 4z"/>',
+  run: '<path d="M5.5 21.5V3.5"/><path d="M5.5 4.5h13L15.8 9l2.7 4.5h-13"/>',
+  tree: '<path d="M12 3 7.5 9H10l-4.5 6.5h13L14 9h2.5zM12 15.5v5.5"/>',
+  drop: '<path d="M12 3.2c3.9 4.3 5.9 7.5 5.9 10.4a5.9 5.9 0 0 1-11.8 0c0-2.9 2-6.1 5.9-10.4z"/><path d="M9.3 14a2.7 2.7 0 0 0 2.7 2.7"/>',
+  fest: '<path d="M2.6 9.6a13.4 13.4 0 0 1 18.8 0L12 20.4z"/><path d="M12 20.4 8.3 6.6M12 20.4l3.7-13.8M5.6 13.1a9 9 0 0 1 12.8 0"/>',
 };
 function icon(name, cls){
   const v = ICONS[name] || ""; const f = v.startsWith("F");
@@ -1658,7 +1681,10 @@ function parseD(s){ const [y,m,d] = s.split("-").map(Number); return new Date(Da
 function addDays(s, n){ const d = parseD(s); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
 function diffDays(a, b){ return Math.round((parseD(b) - parseD(a)) / 86400e3); }
 function wd(s){ return parseD(s).getUTCDay(); }
-function fmtDate(s){ const d = parseD(s); return `${d.getUTCMonth()+1}/${d.getUTCDate()}（${WD[d.getUTCDay()]}）`; }
+function fmtDate(s){ const d = parseD(s); return `${d.getUTCMonth()+1}/${d.getUTCDate()}(${WD[d.getUTCDay()]})`; }
+// 畫面上的日期：星期小一點、淡一點，數字才跳出來
+function dateHTML(s){ return esc(fmtDate(s)).replace(/\(.\)/, m => `<span class="wk">${m}</span>`); }
+function rangeHTML(f){ return `<span class="nb">${dateHTML(f.dep)}</span>${f.ret ? ` → <span class="nb">${dateHTML(f.ret)}</span>` : ""}`; }
 function fmtDateLong(s){ const d = parseD(s); return `${d.getUTCMonth()+1}月${d.getUTCDate()}日 週${WD[d.getUTCDay()]}`; }
 function money(n){ return "NT$" + Math.round(n).toLocaleString("en-US"); }
 // 價格排版：「NT$」小字＋數字大字（像訂票 App）
@@ -1995,14 +2021,13 @@ function hookOf(f, save){
   return HOOKS[h % HOOKS.length];
 }
 // 「這期間還可以去」：先找這幾天的當地活動，沒有就用當季特色，再沒有就寫這個城市好玩的
-const SEASON_EMOJI = { flower: "🌸", leaf: "🍁", snow: "❄️", sun: "☀️", wave: "🌊", spark: "✨" };
 function duringOf(f){
   const ev = eventsBetween(f.d, f.dep, f.ret || addDays(f.dep, 3))[0];
-  if (ev) return { t: ev.name, e: EVENT_EMOJI[ev.kind] || "🎉", ev };
+  if (ev) return { t: ev.name, ic: doodle(ev.kind, "ev-ic"), ev };
   const se = seasonOf(f.d, Number(f.dep.slice(5, 7)));
-  if (se) return { t: se.t, e: SEASON_EMOJI[se.ic] || "✨" };
+  if (se) return { t: se.t, ic: icon(se.ic, "ev-ic") };
   const v = CITY_VIBE[canon(f.d)];
-  return v ? { t: v, e: "📍" } : null;
+  return v ? { t: v, ic: icon("pin", "ev-ic") } : null;
 }
 // 機票卡：像 IG 貼文——上面航空公司（標誌＋名字），照片左右滑 5 張，下面愛心、日曆、分享，再來文案和 Trip.com 傳送門
 function flightCard(f, opt = {}){
@@ -2026,11 +2051,11 @@ function flightCard(f, opt = {}){
     `<div class="ph ig-sl g-${esc(f.country || "")}"${n > 1 ? ` aria-label="第 ${i + 1} 張，共 ${n} 張：${esc(t)}"` : ""}>${photoHTML(w, f.country, t, 960, false)}<span class="ig-tag">${icon("pin")}${esc(t)}</span></div>`).join("");
   return `
   <article class="card ig${opt.pick ? " pick" : ""}${opt.rank === 1 ? " best" : ""}${save ? " deal" : ""}" data-fdep="${esc(f.dep)}" data-fret="${esc(f.ret || "")}">
-    <header class="ig-head"${go}>${logoHTML(f.airline) || `<span class="logo"><span class="code">${esc(f.airline || "✈")}</span></span>`}<span class="ig-who"><b class="ig-name">${esc(air)}</b><span class="ig-sub">${esc(ORIGIN_NAME[f.o])}出發</span></span></header>
+    <header class="ig-head"${go}>${logoHTML(f.airline) || `<span class="logo"><span class="code">${esc(f.airline || "—")}</span></span>`}<span class="ig-who"><b class="ig-name">${esc(air)}</b><span class="ig-sub">${esc(ORIGIN_NAME[f.o])}出發</span></span></header>
     <div class="ph ig-ph g-${esc(f.country || "")}"${go}${toCal ? ` role="button" tabindex="0" aria-label="${label}，看價格日曆"` : ""} data-i="0" data-n="${Math.max(n, 1)}">
       <div class="ig-track">${slides}</div>
       <div class="badges">${badge}</div>
-      ${n > 1 ? `<span class="ig-cnt" aria-hidden="true">1/${n}</span><button class="ig-nav prev" data-ignav="-1" aria-label="上一張照片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ig-nav next" data-ignav="1" aria-label="下一張照片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>` : ""}
+      ${n > 1 ? `<span class="ig-cnt" aria-hidden="true">1/${n}</span><button class="ig-nav prev" data-ignav="-1" aria-label="上一張照片">${icon("chevl")}</button><button class="ig-nav next" data-ignav="1" aria-label="下一張照片">${icon("chev")}</button>` : ""}
     </div>
     <div class="ig-dots" aria-hidden="true">${n > 1 ? spots.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("") : ""}</div>
     <div class="ig-acts">
@@ -2039,11 +2064,11 @@ function flightCard(f, opt = {}){
       <button class="ig-act" data-share="${route}" data-smode="${esc(state.mode)}" data-stype="${esc(state.type)}" aria-label="分享${esc(city)}這張票">${icon("share")}</button>
       <span class="price ig-price"><strong data-v="${Math.round(f.price)}">${priceHTML(f.price)}</strong><em>${opt.pick ? "" : "起"}</em></span>
     </div>
-    <div class="ig-likes">${bag ? `<span class="bag-mini ${bagOf(f.airline)}">${icon("bag")}${esc(bag)}</span>` : ""}<span class="dm">${esc([days, stops].filter(Boolean).join("・"))}</span>${nDates > 1 ? `<button class="more-d" data-route="${route}">${nDates} 組日期 ›</button>` : ""}</div>
+    <div class="ig-likes">${bag ? `<span class="bag-mini ${bagOf(f.airline)}">${icon("bag")}${esc(bag)}</span>` : ""}<span class="dm">${esc([days, stops].filter(Boolean).join("・"))}</span>${nDates > 1 ? `<button class="more-d" data-route="${route}">${nDates} 組日期${icon("chev")}</button>` : ""}</div>
     <div class="ig-cap"${go}>
-      <p><b class="ig-name">${esc(air)}</b> ${esc(hookOf(f, save))}飛往<span class="cty">${esc(city)}</span> <span class="flag">${FLAG[f.country] || ""}</span> 只要 <b class="ig-p">${money(f.price)}</b></p>
-      <p><span class="ig-date">${esc(fmtDate(f.dep))}${f.ret ? " → " + esc(fmtDate(f.ret)) : ""}</span>${dur ? ` 這期間還可以去 <b class="ig-ev">${esc(dur.t)}</b>${dur.ev && dur.ev.approx ? "<small>（約）</small>" : ""} ${dur.e}` : ""}</p>
-      <p>機票傳送門 👉 <a class="ig-link" href="${esc(url)}" target="_blank" rel="noopener sponsored">tw.trip.com/${route}</a></p>
+      <p><b class="ig-name">${esc(air)}</b> ${esc(hookOf(f, save))}飛往<span class="nb"><span class="cty">${esc(city)}</span> ${flagHTML(f.country)}</span> <span class="nb">只要 <b class="ig-p">${money(f.price)}</b></span></p>
+      <p><span class="ig-date">${rangeHTML(f)}</span>${dur ? ` 這期間還可以去 ${dur.ic}<b class="ig-ev">${esc(dur.t)}</b>${dur.ev && dur.ev.approx ? "<small>（約）</small>" : ""}` : ""}</p>
+      <p>機票傳送門 ${icon("arrow", "go-ic")}<a class="ig-link" href="${esc(url)}" target="_blank" rel="noopener sponsored">tw.trip.com/${route}</a></p>
       ${opt.pick && opt.note ? `<p class="memo">${esc(opt.note)}</p>` : ""}
     </div>
     ${opt.alt && opt.alt.length ? `<div class="alt"><span>也可從</span>${opt.alt.slice(0, 3).map(a => `<button class="alt-o" data-route="${esc(a.o)}-${esc(a.d)}" data-fdep="${esc(a.dep)}" data-fret="${esc(a.ret || "")}" aria-label="${esc(ORIGIN_NAME[a.o])}出發 ${money(a.price)} 起，看日期">${esc(ORIGIN_NAME[a.o])} <b>${Math.round(a.price).toLocaleString("en-US")}</b></button>`).join("")}</div>` : ""}
@@ -2346,7 +2371,7 @@ function fireworks(el){
   const r = el.getBoundingClientRect(), box = document.createElement("span");
   box.className = "fw"; box.setAttribute("aria-hidden", "true");
   box.style.left = (r.left + r.width / 2) + "px"; box.style.top = (r.top + r.height / 2) + "px";
-  const colors = ["#FFC72C", "#FF8A00", "#E11D48", "#2F5BFF", "#F472B6", "#22D3EE", "#FFFFFF"];
+  const colors = ["#FFC72C", "#FFDE85", "#C9364F", "#2F5BD0", "#F0A6B2", "#8FB0F5", "#FFFFFF"];
   let h = `<b class="fw-flash"></b>`;
   const N = 26;
   for (let i = 0; i < N; i++){
@@ -2435,7 +2460,7 @@ function renderPicks(){
       return flightCard(f, { pick: true, note: p.note, checkedAt: p.checkedAt });
     }).join("");
     if (html.trim()){
-      $("#pickList").className = "grid"; setHTML($("#pickList"), html);
+      $("#pickList").className = "grid" + (manualPicks.length < 3 ? " wide" : ""); setHTML($("#pickList"), html);
       sec.classList.remove("hidden"); queueImages(); return;
     }
   }
@@ -3026,46 +3051,34 @@ function festivalsOf(code, monthKey){
 }
 // 活動日期的寫法：2/4 或 2/4–2/11
 function eventDateLabel(e){ const md = (x) => `${Number(x.slice(5, 7))}/${Number(x.slice(8))}`; return e.end && e.end !== e.date ? `${md(e.date)}–${md(e.end)}` : md(e.date); }
-const EVENT_EMOJI = { fire: "🎆", snow: "❄️", light: "✨", lantern: "🏮", sakura: "🌸", flower: "🌼", run: "🏃", xmas: "🎄", water: "💦", fest: "🎉" };
-// 手繪風小圖：花火、潑水、雪、燈、祭典、櫻花、花、馬拉松、聖誕樹、燈籠
-const DOODLE_KINDS = ["fire", "water", "snow", "light", "fest", "sakura", "flower", "run", "xmas", "lantern"];
+// 活動小圖示：跟全站同一套線條，一種活動一個顏色
+const EVENT_ICON = { fire: ["fire", "#C4483A"], water: ["drop", "#2F6FAE"], snow: ["snow", "#2F6FAE"], light: ["light", "#9A6A00"], fest: ["fest", "#B1551B"],
+  sakura: ["sakura", "#BC4A78"], flower: ["tulip", "#B1551B"], run: ["run", "#002FA7"], xmas: ["tree", "#0E7A4F"], lantern: ["lantern", "#C4483A"] };
+const DOODLE_KINDS = Object.keys(EVENT_ICON);
 function doodle(kind, cls = "dd"){
-  const C = { fire: ["#E11D48", "#F59E0B", "#7C3AED"], water: ["#0EA5E9", "#38BDF8", "#0284C7"], snow: ["#60A5FA", "#93C5FD", "#3B82F6"], light: ["#F59E0B", "#FBBF24", "#E11D48"], fest: ["#DC2626", "#F59E0B", "#16A34A"],
-    sakura: ["#EC4899", "#F9A8D4", "#BE185D"], flower: ["#F59E0B", "#FB923C", "#16A34A"], run: ["#2563EB", "#0EA5E9", "#111827"], xmas: ["#16A34A", "#DC2626", "#F59E0B"], lantern: ["#DC2626", "#F59E0B", "#B91C1C"] }[kind] || ["#E11D48", "#F59E0B", "#7C3AED"];
-  let g = "";
-  const petals = (cx, cy, r, n, col, pr) => { let h = ""; for (let i = 0; i < n; i++){ const a = i / n * Math.PI * 2 - Math.PI / 2;
-    h += `<circle cx="${(cx + Math.cos(a) * r).toFixed(1)}" cy="${(cy + Math.sin(a) * r).toFixed(1)}" r="${pr}" stroke="${col}"/>`; } return h + `<circle cx="${cx}" cy="${cy}" r="1.2" fill="${col}" stroke="none"/>`; };
-  if (kind === "fire"){
-    // 兩朵大小不一的花火：線長度故意不一樣，像手畫
-    const burst = (cx, cy, r, col, n) => { let h = ""; for (let i = 0; i < n; i++){ const a = i / n * Math.PI * 2 + .2, r1 = r * .35, r2 = r * (.82 + ((i * 37) % 7) / 30);
-      h += `<path d="M${(cx + Math.cos(a) * r1).toFixed(1)} ${(cy + Math.sin(a) * r1).toFixed(1)} L${(cx + Math.cos(a) * r2).toFixed(1)} ${(cy + Math.sin(a) * r2).toFixed(1)}" stroke="${col}"/>`;
-      if (i % 2) h += `<circle cx="${(cx + Math.cos(a) * (r2 + 2)).toFixed(1)}" cy="${(cy + Math.sin(a) * (r2 + 2)).toFixed(1)}" r=".9" fill="${col}" stroke="none"/>`; } return h; };
-    g = burst(14, 12, 10, C[0], 10) + burst(28, 20, 7, C[1], 8) + burst(8, 27, 5, C[2], 7);
-  } else if (kind === "water"){
-    g = [[10, 10], [22, 16], [14, 26], [29, 7]].map(([x, y], i) => `<path d="M${x} ${y - 6} C ${x + 5} ${y}, ${x + 4} ${y + 5}, ${x} ${y + 5} C ${x - 4} ${y + 5}, ${x - 5} ${y}, ${x} ${y - 6} Z" stroke="${C[i % 3]}"/>`).join("");
-  } else if (kind === "snow"){
-    g = [[14, 14, 9], [29, 25, 5]].map(([x, y, r], k) => [0, 60, 120].map(a => { const t = a * Math.PI / 180; return `<path d="M${(x - Math.cos(t) * r).toFixed(1)} ${(y - Math.sin(t) * r).toFixed(1)} L${(x + Math.cos(t) * r).toFixed(1)} ${(y + Math.sin(t) * r).toFixed(1)}" stroke="${C[k]}"/>`; }).join("")).join("");
-  } else if (kind === "sakura"){
-    g = petals(14, 14, 5, 5, C[0], 3.2) + petals(28, 25, 3.4, 5, C[1], 2.1) + `<path d="M7 30 q 3 -2 6 0" stroke="${C[2]}"/>`;
-  } else if (kind === "flower"){
-    g = petals(15, 13, 5, 6, C[0], 2.8) + `<path d="M15 19 V 31 M15 26 q 4 -1 6 -5" stroke="${C[2]}"/>` + petals(28, 22, 3, 5, C[1], 1.8);
-  } else if (kind === "run"){
-    g = `<path d="M9 31 V 5" stroke="${C[2]}"/><path d="M9 6 H 27 L 23 11 L 27 16 H 9" stroke="${C[0]}"/><path d="M14 6 V 16 M19 6 V 16 M9 11 H 25" stroke="${C[1]}"/><path d="M18 24 h 9 M21 28 h 7" stroke="${C[1]}"/>`;
-  } else if (kind === "xmas"){
-    g = `<path d="M18 6 L 11 16 H 14.5 L 9 25 H 27 L 21.5 16 H 25 Z" stroke="${C[0]}"/><path d="M18 25 V 30" stroke="${C[2]}"/><path d="M18 2.5 l .9 1.8 1.9.3 -1.4 1.3 .4 1.9 -1.8 -.9 -1.8 .9 .4 -1.9 -1.4 -1.3 1.9 -.3 Z" stroke="${C[2]}"/><circle cx="15" cy="20" r="1" fill="${C[1]}" stroke="none"/><circle cx="21" cy="22" r="1" fill="${C[1]}" stroke="none"/><circle cx="18" cy="14" r="1" fill="${C[1]}" stroke="none"/>`;
-  } else if (kind === "lantern"){
-    g = `<path d="M14 8 H 22 M14 27 H 22" stroke="${C[2]}"/><ellipse cx="18" cy="17.5" rx="8" ry="9" stroke="${C[0]}"/><path d="M18 8.5 C 13 12, 13 23, 18 26.5 C 23 23, 23 12, 18 8.5" stroke="${C[1]}"/><path d="M18 4 V 8 M18 27 V 32 M16.5 32 h 3" stroke="${C[2]}"/>`;
-  } else if (kind === "light"){
-    g = [[14, 13, 8], [28, 24, 5]].map(([x, y, r], k) => `<path d="M${x} ${y - r} L${x + r * .3} ${y - r * .3} L${x + r} ${y} L${x + r * .3} ${y + r * .3} L${x} ${y + r} L${x - r * .3} ${y + r * .3} L${x - r} ${y} L${x - r * .3} ${y - r * .3} Z" stroke="${C[k]}"/>`).join("");
-  } else {
-    g = `<path d="M9 6 C 13 4, 21 4, 25 6 L 23 26 C 19 28, 14 28, 11 26 Z" stroke="${C[0]}"/><path d="M10 12 H 24 M 11 19 H 23" stroke="${C[1]}"/><path d="M17 26 V 32" stroke="${C[2]}"/>`;
-  }
-  return `<svg class="${cls}" viewBox="0 0 36 36" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${g}</svg>`;
+  const [ic, col] = EVENT_ICON[kind] || EVENT_ICON.fest;
+  return `<svg class="ic ${cls}" viewBox="0 0 24 24" style="color:${col}" aria-hidden="true">${ICONS[ic]}</svg>`;
 }
 // 匯率：台幣 1 元換多少當地錢。先用今天的匯率（open.er-api.com，存 12 小時），拿不到就用參考值並標「約」
 const FX_CODE = { JP:"JPY", KR:"KRW", TH:"THB", VN:"VND", CN:"CNY", HK:"HKD" };
 const FX_FALLBACK = { JPY: 4.7, KRW: 43, THB: 1.05, VND: 800, CNY: 0.22, HKD: 0.24 };
-const FLAG = { JP:"🇯🇵", KR:"🇰🇷", TH:"🇹🇭", VN:"🇻🇳", CN:"🇨🇳", HK:"🇭🇰" };
+// 國旗：自己畫的向量圖（每支手機都長一樣，不靠系統表情符號）
+const FLAG = (() => {
+  const star = (x, y, r, a = 0) => "M" + Array.from({ length: 10 }, (_, i) => { const t = (a - 90 + i * 36) * Math.PI / 180, q = i % 2 ? r * 0.382 : r;
+    return `${(x + Math.cos(t) * q).toFixed(2)} ${(y + Math.sin(t) * q).toFixed(2)}`; }).join("L") + "Z";
+  // 韓國四角的卦：三條，1＝連、0＝斷
+  const gua = (ang, bars) => `<g transform="rotate(${ang} 15 10) translate(5.83 10)">${bars.map((b, i) => { const x = ((i - 1) * 1.25).toFixed(2); return b ? `M${x} -2.5V2.5` : `M${x} -2.5V-.25M${x} .25V2.5`; }).map(d => `<path d="${d}"/>`).join("")}</g>`;
+  const petal = '<path d="M15 9.3C12.7 8.4 12.2 5.3 14.3 3.3c2.7 .3 3.5 3.6 .7 6z"/>';
+  return {
+    JP: '<path fill="#fff" d="M0 0h30v20H0z"/><circle cx="15" cy="10" r="6" fill="#BC002D"/>',
+    KR: `<path fill="#fff" d="M0 0h30v20H0z"/><g transform="rotate(-56.3 15 10)"><circle cx="15" cy="10" r="5" fill="#CD2E3A"/><path fill="#0047A0" d="M15 5a2.5 2.5 0 0 0 0 5 2.5 2.5 0 0 1 0 5 5 5 0 0 1 0-10z"/></g><g stroke="#111" stroke-width=".84" fill="none">${gua(33.7, [1, 1, 1])}${gua(-33.7, [1, 0, 1])}${gua(146.3, [0, 1, 0])}${gua(213.7, [0, 0, 0])}</g>`,
+    TH: '<path fill="#A51931" d="M0 0h30v20H0z"/><path fill="#F4F5F8" d="M0 3.33h30v13.34H0z"/><path fill="#2D2A4A" d="M0 6.67h30v6.66H0z"/>',
+    VN: `<path fill="#DA251D" d="M0 0h30v20H0z"/><path fill="#FFFF00" d="${star(15, 10.4, 6)}"/>`,
+    CN: `<path fill="#EE1C25" d="M0 0h30v20H0z"/><path fill="#FFFF00" d="${star(5, 5, 3)}${[[10, 2], [12, 4], [12, 7], [10, 9]].map(([x, y]) => star(x, y, 1, Math.atan2(5 - y, 5 - x) * 180 / Math.PI + 90)).join("")}"/>`,
+    HK: `<path fill="#DE2910" d="M0 0h30v20H0z"/><g fill="#fff">${[0, 72, 144, 216, 288].map(a => `<g transform="rotate(${a} 15 10)">${petal}</g>`).join("")}</g>`,
+  };
+})();
+function flagHTML(c){ return FLAG[c] ? `<svg class="flag" viewBox="0 0 30 20" role="img" aria-label="${esc(COUNTRIES[c] || c)}">${FLAG[c]}</svg>` : ""; }
 const FX_KEY = "howtravle_fx_v1";
 let fxLive = null;
 try { const c = JSON.parse(localStorage.getItem(FX_KEY) || "null"); if (c && c.rates && Date.now() - c.t < 12 * 3600e3) fxLive = c.rates; } catch(e) {}
@@ -3096,7 +3109,7 @@ function routeSheetHTML(o, d, opt = {}){
     row("台灣時間", esc(twTime())),
     ct != null ? row("天氣溫度", `${cm} 月平均 <b>${ct}°C</b>`) : "",
     row("當月特色", `${cs ? icon(cs.ic) : ""}${esc(feature)}`, " feat"),
-    CURRENCY_NAME[c] ? row("貨幣", `${esc(CURRENCY_NAME[c])} <span class="flag">${FLAG[c] || ""}</span> ${fxHTML(c)}`, " cur") : "",
+    CURRENCY_NAME[c] ? row("貨幣", `${esc(CURRENCY_NAME[c])} ${flagHTML(c)} ${fxHTML(c)}`, " cur") : "",
   ].join("");
   // 機票＋酒店（最便宜的平價酒店參考價，不含青旅；雙人房）
   const tc = tripCost(cheapest);
@@ -3168,10 +3181,10 @@ function routeSheetHTML(o, d, opt = {}){
     const url = flightUrl(f);
     const days = f.ret ? `${diffDays(f.dep, f.ret) + 1} 天` : "單程";
     return `<a class="opt${i === 0 && sorted.length > 1 ? " best" : ""}${fold && i >= OPT_SHOW ? " x" : ""}" data-dep="${f.dep}" href="${esc(url)}" target="_blank" rel="noopener sponsored">
-      <div style="min-width:0"><div class="d1">${esc(fmtDate(f.dep))}${f.ret ? " → " + esc(fmtDate(f.ret)) : ""}</div>
+      <div style="min-width:0"><div class="d1">${rangeHTML(f)}</div>
         <div class="d2">${f.airline ? logoHTML(f.airline) : ""}<span>${esc([f.airline ? airlineLabel(f.airline) : "", days, f.direct ? "直飛" : ((f.tr > 0 || f.rtr > 0) ? "轉機" : ""), bagShort(f)].filter(Boolean).join("・"))}</span></div></div>
-      <div class="pp"><strong>${priceHTML(f.price)}</strong><span>${i === 0 && sorted.length > 1 ? "最便宜 →" : "訂這組 →"}</span></div></a>`;
-  }).join("") + (fold ? `<button class="opt-more" data-optmore>再看 ${sorted.length - OPT_SHOW} 組日期<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>` : "");
+      <div class="pp"><strong>${priceHTML(f.price)}</strong><span>${i === 0 && sorted.length > 1 ? "最便宜" : "訂這組"}${icon("chev")}</span></div></a>`;
+  }).join("") + (fold ? `<button class="opt-more" data-optmore>再看 ${sorted.length - OPT_SHOW} 組日期${icon("chevd")}</button>` : "");
   const url = flightUrl(cheapest);
   // 最上面：你點的那組＋最便宜的 3 組（從 Threads、IG 點進來的人，先看自己那天能不能飛）
   const byPrice = list.slice().sort((a, b) => a.price - b.price || a.dep.localeCompare(b.dep)).filter(f => flightUrl(f));
@@ -3180,8 +3193,8 @@ function routeSheetHTML(o, d, opt = {}){
   const t3Row = (f, me) => { const r = rankOf(f), tag = me ? (r === 1 ? "你點的・最便宜" : "你點的") : r === 1 ? "最便宜" : `第 ${r} 便宜`;
     const days = f.ret ? `${diffDays(f.dep, f.ret) + 1} 天` : "單程";
     return `<a class="t3-row${me ? " me" : ""}${r === 1 ? " best" : ""}" href="${esc(flightUrl(f))}" target="_blank" rel="noopener sponsored" data-tdep="${f.dep}">
-      <span class="t3-d"><span class="t3-tag">${tag}</span><b>${esc(fmtDate(f.dep))}${f.ret ? " → " + esc(fmtDate(f.ret)) : ""}</b><small>${esc([f.airline ? airlineLabel(f.airline) : "", days, f.direct ? "直飛" : ((f.tr > 0 || f.rtr > 0) ? "轉機" : ""), bagShort(f)].filter(Boolean).join("・"))}</small></span>
-      <span class="t3-p"><strong>${priceHTML(f.price)}</strong><em>訂 →</em></span></a>`; };
+      <span class="t3-d"><span class="t3-tag">${tag}</span><b>${rangeHTML(f)}</b><small>${esc([f.airline ? airlineLabel(f.airline) : "", days, f.direct ? "直飛" : ((f.tr > 0 || f.rtr > 0) ? "轉機" : ""), bagShort(f)].filter(Boolean).join("・"))}</small></span>
+      <span class="t3-p"><strong>${priceHTML(f.price)}</strong><em>訂這組${icon("chev")}</em></span></a>`; };
   const t3list = [...(fx ? [t3Row(fx, true)] : []), ...byPrice.filter(f => f !== fx).slice(0, 3).map(f => t3Row(f, false))].join("");
   const names = opt.hotel ? [] : routeFilterNames();
   const applied = !names.length ? "" : routeAll
@@ -3191,7 +3204,7 @@ function routeSheetHTML(o, d, opt = {}){
       <h3 class="sh-h">先看日期<small>${fx ? "你點的＋" : ""}最便宜 ${Math.min(3, byPrice.length - (fx ? 1 : 0))} 組</small></h3>
       ${applied}
       <div class="t3-list">${t3list}</div>
-      ${list.length > 3 ? `<button class="t3-more" data-goto="dates">看全部 ${list.length} 組日期和日曆<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>` : ""}
+      ${list.length > 3 ? `<button class="t3-more" data-goto="dates">看全部 ${list.length} 組日期和日曆${icon("chevd")}</button>` : ""}
     </section>`;
   return `
     <div class="sh-head ph g-${esc(c || "")}">${photoHTML(lm && lm[0], c, lm ? lm[1] : cityName(d), 1280, true)}${seasonFX(d, cm)}${sheetRouteSVG()}
@@ -3208,7 +3221,7 @@ function routeSheetHTML(o, d, opt = {}){
       <div class="opt-list">${opts}</div>
       <h3 class="sh-h">日曆<small>點日期跳到上面那組</small></h3>
       ${cal}
-      <div class="legend"><span><i style="background:#DCFCE7"></i>便宜</span><span><i style="background:#FEF3C7"></i>普通</span><span><i style="background:#FEE2E2"></i>偏貴</span><span>${doodle("fire", "lg")}大節慶</span></div>
+      <div class="legend"><span><i style="background:#DDF1E6"></i>便宜</span><span><i style="background:#FAF1D8"></i>普通</span><span><i style="background:#FAE6E6"></i>偏貴</span><span>${doodle("fire", "lg")}大節慶</span></div>
       <!-- 固定在面板底部：不管滑到哪都能一鍵訂最便宜的 -->
       <div class="sh-actions sh-sticky">
         <button class="btn2" data-share="${esc(o)}-${esc(d)}" data-smode="${esc(state.mode)}" data-stype="${esc(state.type)}">${icon("share")}分享</button>
@@ -3309,7 +3322,7 @@ function passHTML(f, toCal){
                 <span class="pr-end r"><b>${esc(f.dAp || f.d)}</b><small>${esc(cityName(f.d))}</small></span>
               </span>
               <span class="pass-foot">
-                <span class="pf-d"><span><small>去程</small>${esc(fmtDate(f.dep))}</span>${f.ret ? `<span><small>回程</small>${esc(fmtDate(f.ret))}</span>` : ""}</span>
+                <span class="pf-d"><span><small>去程</small>${dateHTML(f.dep)}</span>${f.ret ? `<span><small>回程</small>${dateHTML(f.ret)}</span>` : ""}</span>
                 <span class="pf-p"><small>${f.ret ? "來回" : "單程"}・起</small><strong data-v="${Math.round(f.price)}">${priceHTML(f.price)}</strong><em>看機票 ${ARROW()}</em></span>
               </span>
             </${cal ? "button" : "a"}>`;
@@ -3324,7 +3337,7 @@ function hotelCrossSell(f, note){
 // 抽中時灑彩帶（品牌色）
 function confettiHTML(){
   if (!MOTION) return "";
-  const colors = ["#FFC72C", "#D62839", "#22C55E", "#2563EB", "#F472B6", "#FFFFFF"];
+  const colors = ["#FFC72C", "#C9364F", "#4CC38A", "#2F5BD0", "#F0A6B2", "#FFFFFF"];
   let h = "";
   for (let i = 0; i < 28; i++){
     const left = Math.round(Math.random() * 100), dx = Math.round(Math.random() * 120 - 60), r = Math.round(Math.random() * 720 - 360);
@@ -3378,7 +3391,7 @@ function lucky(){
 }
 
 // 點擊粒子：點下去的地方炸開一圈小粒子（彩色圓點＋小星星＋一圈光環）；訂票、打開日曆這種重要的點擊炸大一點
-const TAP_COLORS = ["#FFC72C", "#FF8A00", "#E11D48", "#4F7BFF", "#22C55E", "#B32ADB"];
+const TAP_COLORS = ["#FFC72C", "#FFDE85", "#2F5BD0", "#8FB0F5", "#FFFFFF", "#F0A6B2"];
 const TAP_SEL = PRESS_LIST() + ", .fav-btn, .alt-o, .more-d, .st-nav, .opt-more, .day[data-day], .vs-c, #openSet, .ig-act, .ig-nav, .ig-link, .t3-row, .t3-more, .sh-applied button";
 const TAP_BIG = ".cta, .opt, .pass, .hero-cta, .vs-c, .card, .tile.story, #luckyBtn, #again";
 let tapLayer = null, tapLive = 0;
@@ -3418,8 +3431,9 @@ document.addEventListener("pointerdown", e => {
   const el = e.target.closest && e.target.closest(PRESS); if (!el) return;
   // 卡片上的愛心有自己的動畫，不要整張卡片縮
   if (el.classList.contains("card") && e.target.closest(".fav-btn, .when, .more-d, .alt-o")) return;
-  // IG 卡片只有按照片時整張縮一下（按文案、連結、箭頭時縮了，連結會從手指下面跑掉，點不到）
-  if (el.classList.contains("ig") && (!e.target.closest(".ig-ph") || e.target.closest(".ig-nav"))) return;
+  // IG 卡片：手指碰到時不縮、不變暗——iPhone Safari 在手指剛碰到時，照片外框加了（有動畫的）濾鏡或縮放，會把正在左右滑的照片取消掉，變成滑不動。
+  // 只有用滑鼠按照片時整張縮一下（按文案、連結、箭頭時縮了，連結會從滑鼠下面跑掉，點不到）
+  if (el.classList.contains("ig") && (e.pointerType !== "mouse" || !e.target.closest(".ig-ph") || e.target.closest(".ig-nav"))) return;
   unpress(); pressed = el; el.classList.add("press");
   if (e.pointerType === "touch" && navigator.vibrate && (el.matches(".card, .pass, .cta, .hero-cta"))) { try { navigator.vibrate(8); } catch(err) {} }
   const r = el.matches(RIPPLE) && MOTION ? el : null;
@@ -3649,7 +3663,7 @@ function renderRadar(){
   const sorted = pts.map(f => f.price).sort((a, b) => a - b);
   const q1 = sorted[Math.floor(sorted.length / 3)], q2 = sorted[Math.floor(sorted.length * 2 / 3)];
   const lv = (p) => p <= q1 ? 1 : p <= q2 ? 2 : 3;
-  const COLOR = { 1: "#22C55E", 2: "#FACC15", 3: "#F87171" }, SIZE = { 1: 7, 2: 5.5, 3: 4.5 };
+  const COLOR = { 1: "#4CC38A", 2: "#FFC72C", 3: "#E98A94" }, SIZE = { 1: 7, 2: 5.5, 3: 4.5 };
   const C = 200;
   // 手機上雷達比較小（約 343px 寬）：字放大、標籤少一點，才看得清楚
   const small = innerWidth < 560, FS = small ? 12.5 : 11, RFS = small ? 12 : 10, KFS = small ? 10.5 : 9, KW = small ? 46 : 40;
