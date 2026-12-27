@@ -647,14 +647,19 @@ try {
       lines: [...c.querySelectorAll(".ig-cap p")].map(p => p.textContent.replace(/\s+/g, " ").trim()), link: c.querySelector(".ig-cap .ig-link")?.href || "",
       dots3: !!c.querySelector(".ig-head [aria-label*='更多'], .ig-head .more") })));
     if (!ig.length) problems.push("沒有 IG 機票卡");
+    // 圖示全部是自己畫的 SVG：網頁原始碼裡不能有 emoji；文案有國旗和活動小圖示
+    const emo = [...new Set(fs.readFileSync(path.join(DIR, "index.html"), "utf8").match(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu) || [])];
+    if (emo.length) problems.push(`網頁裡還有 emoji：${emo.join(" ")}`);
+    const pics = await page.evaluate(() => { const c = document.querySelector("#flightList .card.ig"); return { flag: !!c.querySelector(".ig-cap svg.flag[aria-label]"), ev: !!c.querySelector(".ig-cap svg.ev-ic"), all: Object.keys(COUNTRIES).filter(k => !flagHTML(k)), kinds: DOODLE_KINDS.filter(k => !ICONS[EVENT_ICON[k][0]]) }; });
+    if (!pics.flag || !pics.ev || pics.all.length || pics.kinds.length) problems.push(`國旗或活動小圖示沒畫出來：${JSON.stringify(pics)}`);
     for (const c of ig.slice(0, 4)) {
       if (!c.logo || !c.name || !/出發$/.test(c.sub)) problems.push(`IG 抬頭要有航空公司標誌、名字、出發地：${JSON.stringify(c)}`);
       if (c.dots3) problems.push("IG 抬頭右邊不要三個點");
       if (c.slides > 5 || c.slides < 1) problems.push(`IG 照片應該 1～5 張：${c.slides}`);
       if (c.slides > 1 && (c.dots !== c.slides || c.cnt !== `1/${c.slides}`)) problems.push(`IG 圓點、1/N 跟照片張數不一樣：${c.dots}／${c.cnt}／${c.slides}`);
       if (!/飛往.+ 只要 NT\$[\d,]+$/.test(c.lines[0] || "") || !c.lines[0].startsWith(c.name)) problems.push(`IG 文案第一行不對：${c.lines[0]}`);
-      if (!/^\d+\/\d+（.）( → \d+\/\d+（.）)? 這期間還可以去 /.test(c.lines[1] || "")) problems.push(`IG 文案第二行不對：${c.lines[1]}`);
-      if (!/^機票傳送門 👉 tw\.trip\.com\/[A-Z]{3}-[A-Z]{3}$/.test(c.lines[2] || "")) problems.push(`IG 文案第三行不對：${c.lines[2]}`);
+      if (!/^\d+\/\d+\(.\)( → \d+\/\d+\(.\))? 這期間還可以去 /.test(c.lines[1] || "")) problems.push(`IG 文案第二行不對：${c.lines[1]}`);
+      if (!/^機票傳送門 tw\.trip\.com\/[A-Z]{3}-[A-Z]{3}$/.test(c.lines[2] || "")) problems.push(`IG 文案第三行不對：${c.lines[2]}`);
       if (!c.link.includes("Allianceid=7106961")) problems.push(`機票傳送門不是聯盟連結：${c.link}`);
     }
     // 開頭依航空公司換說法（虎航）
