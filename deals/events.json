@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21",
+  "updated_at": "2026-12-28",
   "note": "價格日曆、IG 機票卡用的當地活動。c=城市代碼或國家代碼（可多個），s/e=開始/結束日，n=名稱，k=小圖（fire 花火、snow 雪、light 燈飾、lantern 燈籠、sakura 櫻花、flower 花、run 馬拉松、xmas 聖誕、water 潑水、fest 祭典），ok=true 已正式公布、false 照往年推估（畫面寫「約」），src=資料來源",
   "events": [
     {"c": "TYO", "s": "2026-11-12", "e": "2027-02-14", "n": "丸之內聖誕燈飾", "k": "light", "ok": true, "src": "https://www.fashion-press.net/news/152680"},
@@ -7,7 +7,7 @@
     {"c": "TYO", "s": "2027-01-01", "e": "2027-01-03", "n": "明治神宮新年參拜", "k": "fest", "ok": true, "src": "https://www.meijijingu.or.jp/"},
     {"c": "TYO", "s": "2027-01-10", "e": "2027-01-24", "n": "大相撲一月場所（兩國國技館）", "k": "fest", "ok": true, "src": "https://www.nikkei.com/article/DGXZQOKC29BAF0Z20C25A5000000/"},
     {"c": "TYO", "s": "2027-03-07", "e": "2027-03-07", "n": "東京馬拉松", "k": "run", "ok": true, "src": "https://www.marathon.tokyo/"},
-    {"c": "TYO", "s": "2027-03-24", "e": "2027-04-05", "n": "東京賞櫻季（上野・目黑川）", "k": "sakura", "ok": false, "src": "https://weathernews.jp/sakura/"},
+    {"c": "TYO", "s": "2027-03-19", "e": "2027-04-02", "n": "東京賞櫻季（上野・目黑川）", "k": "sakura", "ok": false, "src": "https://honichi.com/news/2026/12/25/sakura2027/"},
     {"c": "TYO", "s": "2027-05-09", "e": "2027-05-23", "n": "大相撲五月場所（兩國國技館）", "k": "fest", "ok": true, "src": "https://www.nikkei.com/article/DGXZQOKC29BAF0Z20C25A5000000/"},
     {"c": "TYO", "s": "2027-05-14", "e": "2027-05-16", "n": "淺草三社祭", "k": "fest", "ok": false, "src": "https://www.sanjasama.jp/"},
     {"c": "TYO", "s": "2027-07-31", "e": "2027-07-31", "n": "隅田川花火大會", "k": "fire", "ok": false, "src": "https://hanabi.walkerplus.com/detail/ar0313e00858/"},
@@ -18,7 +18,7 @@
     {"c": ["OSA", "UKB"], "s": "2027-01-29", "e": "2027-02-07", "n": "神戶光之祭（Luminarie）", "k": "light", "ok": true, "src": "https://kobe-luminarie.jp/"},
     {"c": "OSA", "s": "2027-02-28", "e": "2027-02-28", "n": "大阪馬拉松", "k": "run", "ok": true, "src": "https://osaka-marathon.com"},
     {"c": "OSA", "s": "2027-03-14", "e": "2027-03-28", "n": "大相撲三月場所（大阪）", "k": "fest", "ok": true, "src": "https://www.nikkei.com/article/DGXZQOKC29BAF0Z20C25A5000000/"},
-    {"c": "OSA", "s": "2027-03-27", "e": "2027-04-08", "n": "大阪城・京都賞櫻季", "k": "sakura", "ok": false, "src": "https://weathernews.jp/sakura/"},
+    {"c": "OSA", "s": "2027-03-24", "e": "2027-04-07", "n": "大阪城・京都賞櫻季", "k": "sakura", "ok": false, "src": "https://honichi.com/news/2026/12/25/sakura2027/"},
     {"c": "OSA", "s": "2027-07-17", "e": "2027-07-17", "n": "京都祇園祭・山鉾巡行", "k": "fest", "ok": true, "src": "https://www.kyoto-gion-matsuri.jp/"},
     {"c": "OSA", "s": "2027-07-24", "e": "2027-07-25", "n": "天神祭奉納花火", "k": "fire", "ok": true, "src": "https://www.tenjinsan.com/"},
     {"c": "OSA", "s": "2027-10-16", "e": "2027-10-16", "n": "淀川花火大會", "k": "fire", "ok": false, "src": "https://hanabi.walkerplus.com/detail/ar0727e00982/"},
@@ -73,7 +73,7 @@
     {"c": "TH", "s": "2027-11-14", "e": "2027-11-14", "n": "水燈節", "k": "lantern", "ok": false, "src": "https://www.umetravel.com/loy-krathong-festival/dates.html"},
     {"c": "TH", "s": "2027-12-10", "e": "2027-12-12", "n": "Tomorrowland 泰國（芭達雅）", "k": "fest", "ok": true, "src": "https://www.nationthailand.com/life/entertainment/40074596"},
     {"c": "VN", "s": "2027-02-06", "e": "2027-02-09", "n": "越南新年（Tết，不少店休息）", "k": "fest", "ok": true, "src": "https://vietnam.travel/"},
-    {"c": "SGN", "s": "2027-02-01", "e": "2027-02-09", "n": "阮惠春節花街", "k": "flower", "ok": false, "src": "https://nhandan.vn/ocop/duong-hoa-nguyen-hue-tet-binh-ngo-2026-lan-dau-tien-mang-hai-phien-ban-trai-nghiem-post943463.html"},
+    {"c": "SGN", "s": "2027-02-02", "e": "2027-02-10", "n": "阮惠春節花街", "k": "flower", "ok": true, "src": "https://voh.com.vn/tin-tp-ho-chi-minh/duong-hoa-nguyen-hue-tet-dinh-mui-2027-mo-cua-tu-ngay-222027-687710.html"},
     {"c": "DAD", "s": "2027-06-05", "e": "2027-07-10", "n": "峴港國際煙火節", "k": "fire", "ok": false, "src": "https://diff.vn/"},
     {"c": "HKG", "s": "2026-12-31", "e": "2026-12-31", "n": "維港跨年煙火", "k": "fire", "ok": true, "src": "https://www.discoverhongkong.com/"},
     {"c": "HKG", "s": "2027-01-17", "e": "2027-01-17", "n": "渣打香港馬拉松", "k": "run", "ok": true, "src": "https://www.stheadline.com/society/3611592/"},
@@ -84,7 +84,7 @@
     {"c": "HKG", "s": "2027-05-13", "e": "2027-05-13", "n": "長洲太平清醮（搶包山）", "k": "fest", "ok": false, "src": "https://www.discoverhongkong.com/"},
     {"c": ["HKG", "CN"], "s": "2027-06-09", "e": "2027-06-09", "n": "端午龍舟", "k": "fest", "ok": true, "src": "https://www.discoverhongkong.com/"},
     {"c": ["HKG", "CN"], "s": "2027-09-15", "e": "2027-09-15", "n": "中秋燈會", "k": "lantern", "ok": true, "src": "https://www.discoverhongkong.com/"},
-    {"c": "SHA", "s": "2027-01-20", "e": "2027-02-28", "n": "豫園燈會", "k": "lantern", "ok": false, "src": "https://www.shanghai.gov.cn/nw17239/20260206/c98e844d02e64a4aa41c1f8bc68deea8.html"},
+    {"c": "SHA", "s": "2027-01-15", "e": "2027-02-21", "n": "豫園燈會", "k": "lantern", "ok": true, "src": "https://m.thepaper.cn/newsDetail_forward_34770918"},
     {"c": "CN", "s": "2027-02-06", "e": "2027-02-12", "n": "春節（廟會、景點人多）", "k": "lantern", "ok": true, "src": "https://www.gov.cn/"},
     {"c": "CN", "s": "2027-02-20", "e": "2027-02-20", "n": "元宵燈會", "k": "lantern", "ok": true, "src": "https://www.gov.cn/"}
   ]
